@@ -7,10 +7,12 @@
 import { chaveSubconjunto } from '../agregados.js';
 import { contornoArredondado } from '../charts/geometria.js';
 import { COR, FONTE, base, criarGrafico } from '../charts/tema.js';
-import { cabecalhoCard, definirEtiquetas, definirInfo, el, erroDeCarga, etiquetaSegmento, info, painelGrafico, preencherTabela, tabelaPares, vezes } from '../componentes.js';
+import { cabecalhoCard, controleSegmentado, definirEtiquetas, definirInfo, el, erroDeCarga, etiquetaSegmento, info, nomeQuebravel, painelGrafico, preencherTabela, tabelaPares, vezes } from '../componentes.js';
 import { carregar, linhas } from '../dados.js';
 import { fmt } from '../formatar.js';
 import { OPACIDADE_FORA, clicar, ligarGrafico, ligarLista, registrarDimensao } from '../selecao.js';
+import { CAMPANHAS_PADRAO, COLUNAS, ETIQUETAS, SUBTITULO, TITULO, campanhasDe, celulas, escolhida, fraseTeste, infoBloco, linhaCampanhas,
+  numerosDoBloco, paresDaTabela } from '../vazamento_textos.js';
 
 const TOP_MARCAS = 12;
 const TOP_PARES = 10;
@@ -24,6 +26,7 @@ let dados;            // os fixos: nós da rede, concentração, manifest
 let periodo = null;   // os do período desenhado: marcas, pares, vizinhos, característicos
 let ui;
 let pedido = 0;
+let campanhas = CAMPANHAS_PADRAO;   // escolha do bloco de vazamento (não é filtro global)
 
 // O nó selecionado na rede vira o filtro de subcategoria da aba (modelo único de seleção; um por vez).
 const subcategoriaSel = registrarDimensao('subcategoria', {
@@ -46,14 +49,17 @@ export async function iniciar(container, estadoGlobal) {
   const marcas = el('section', { class: 'painel pd-marcas', 'aria-labelledby': 'pd-marcas-titulo' },
     cabMarcas.cabecalho,
     el('div', { class: 'pd-marcas__tabela' }));
+  const vazamento = montarVazamento();
   container.classList.add('pd');
-  container.replaceChildren(resumo, marcas, pares, rede.painel);
-  ui = { resumo, rede, legendaRede, pares, marcas, cabPares, cabMarcas, graficos: { rede: criarGrafico(rede.grafico) } };
+  // v5 (B2): o bloco "Quem compra A e não leva B" é o primeiro card da aba.
+  container.replaceChildren(vazamento.painel, resumo, marcas, pares, rede.painel);
+  ui = { resumo, rede, legendaRede, pares, marcas, cabPares, cabMarcas, vazamento, graficos: { rede: criarGrafico(rede.grafico) } };
   rede.aoAlternar((tabela) => { if (!tabela) ui.graficos.rede.resize(); });
 
   try {
-    const [nos, concentracao, manifest] = await Promise.all([linhas('rede_nos.json'), linhas('concentracao.json'), carregar('manifest.json')]);
-    dados = { nos, no: new Map(nos.map((n) => [n.no, n])), concentracao, manifest };
+    const [nos, concentracao, manifest, vazCesta, vazCampanhas] = await Promise.all([linhas('rede_nos.json'), linhas('concentracao.json'),
+      carregar('manifest.json'), linhas('vazamento_cesta.json'), linhas('vazamento_campanhas.json')]);
+    dados = { nos, no: new Map(nos.map((n) => [n.no, n])), concentracao, manifest, vazCesta, vazCampanhas };
   } catch (erro) {
     erroDeCarga(container, erro);
     return;
@@ -64,11 +70,15 @@ export async function iniciar(container, estadoGlobal) {
   });
   ligarGrafico(ui.graficos.rede, 'subcategoria');
   ligarLista(ui.marcas.querySelector('.pd-marcas__tabela'), 'tbody tr', 'departamentos');
+  ligarLista(ui.vazamento.tabela, 'tbody tr', 'subcategoria');
   window.addEventListener('selecao-mudou', (e) => {
-    if (e.detail.dimensao !== 'subcategoria' || !periodo) return;
+    if (e.detail.dimensao !== 'subcategoria') return;
+    desenharVazamento();
+    if (!periodo) return;
     desenharRede();
     desenharPares();
   });
+  desenharVazamento();
 }
 
 async function carregarPeriodo(p) {
@@ -90,6 +100,7 @@ export async function atualizar() {
   if (meu !== pedido) return;   // outro período chegou enquanto este carregava
   periodo = carregado;
   ui.graficos.rede.resize();
+  desenharVazamento();
   desenharResumo();
   desenharRede();
   desenharPares();
@@ -101,6 +112,75 @@ const deps = () => estado.filtros.departamentos;
 const foraDoFiltro = (departamento) => deps().size > 0 && !deps().has(departamento);
 const nomeSub = (sub) => (sub === 'todos' ? 'todos os clientes' : sub.split('+').join(', '));
 const no = () => [...subcategoriaSel][0];
+
+// --------------------------------------------------------------------------- quem compra A e não leva B (v5)
+// Foto fixa de todos os clientes (G54): não segue o período nem o segmento. O departamento destaca as linhas em que A ou B
+// são dele; o clique numa linha seleciona a subcategoria A, como o clique no nó da rede. Textos em vazamento_textos.js.
+
+function montarVazamento() {
+  const cab = cabecalhoCard({ id: 'pd-vaz-titulo', titulo: TITULO, subtitulo: SUBTITULO });
+  definirEtiquetas(cab.etiquetas, ETIQUETAS.map((t) => [t]));
+  const partes = {
+    info: cab.info,
+    controle: el('div', { class: 'pd-vaz__controle' }),
+    numeros: el('dl', { class: 'pd-vaz__numeros' }),
+    frase: el('p', { class: 'pd-vaz__frase', 'aria-live': 'polite' }),
+    tabela: el('div', { class: 'pd-vaz__tabela' }),
+  };
+  const painel = el('section', { class: 'painel painel--principal pd-vaz', 'aria-labelledby': 'pd-vaz-titulo' },
+    el('header', { class: 'pd-vaz__cabecalho' }, cab.cabecalho, partes.controle),
+    el('div', { class: 'pd-vaz__corpo' },
+      el('div', { class: 'pd-vaz__resumo' }, partes.numeros, partes.frase),
+      partes.tabela));
+  return { painel, ...partes };
+}
+
+/** O nó da rede da subcategoria A (o mesmo do clique na rede); os pares do bloco são os da rede, então sempre existe. */
+const noDe = (subcategoria, departamento) => dados.nos.find((n) => n.subcategoria === subcategoria && n.departamento === departamento)?.no;
+
+function desenharVazamento() {
+  if (!dados) return;
+  const v = ui.vazamento;
+  const linha = linhaCampanhas(dados.vazCampanhas, campanhas);
+  v.controle.replaceChildren(controleSegmentado('pd-vaz__campanhas', 'Campanhas',
+    campanhasDe(dados.vazCampanhas).map((n) => ({ rotulo: fmt.contagem(n), ligado: n === campanhas, dataset: { campanhas: String(n) },
+      aoClicar: () => { campanhas = n; desenharVazamento(); } }))));
+  v.numeros.replaceChildren(...numerosDoBloco(linha).map((x) => el('div', {}, el('dt', {}, x.rotulo), el('dd', {}, x.valor))));
+  const frase = fraseTeste(linha);
+  v.frase.replaceChildren(...(frase ? frase.pedacos.map((p) => (typeof p === 'string' ? p : el('strong', { class: 'pd-vaz__destaque' }, p.forte))) : []));
+  v.frase.hidden = !frase;
+  definirInfo(v.info, infoBloco(dados.manifest.parametros_vazamento, dados.vazCesta, linha));
+
+  const sel = no();
+  const linhas = paresDaTabela(dados.vazCesta);
+  const tabela = el('table', { class: 'tabela pd-vaz__pares' },
+    el('caption', { class: 'sr-only' }, `${TITULO}: os ${linhas.length} primeiros pares pela ordem das campanhas; as ${campanhas} primeiras linhas são as campanhas escolhidas`),
+    el('thead', {}, el('tr', {}, COLUNAS.map((c, i) => el('th', { scope: 'col', class: i >= 2 && i !== 3 ? 'num' : null }, c)))),
+    el('tbody', {}, linhas.map((l) => {
+      const noA = noDe(l.subcategoria_a, l.departamento_a);
+      const fora = deps().size > 0 && !deps().has(l.departamento_a) && !deps().has(l.departamento_b);
+      const marcada = escolhida(l, campanhas);
+      const [a, b, semB, levam, valor] = celulas(l);
+      const acao = (e) => { if (noA !== undefined) clicar('subcategoria', noA, e); };
+      return el('tr', {
+        class: [marcada ? 'pd-vaz__linha--escolhida' : '', fora ? 'pd-linha--fora' : ''].join(' ').trim() || null,
+        dataset: { ordem: String(l.ordem_campanha), escolhida: String(marcada), fora: String(fora) },
+        tabindex: '0', role: 'button', 'aria-pressed': String(noA !== undefined && noA === sel),
+        'aria-label': `${l.subcategoria_a} e ${l.subcategoria_b}${marcada ? ', campanha escolhida' : ''}: ver os pares de ${l.subcategoria_a}`,
+        title: `${l.subcategoria_a} (${l.departamento_a}) e ${l.subcategoria_b} (${l.departamento_b}). `
+          + (noA === sel ? 'Clique de novo para desfazer' : `Clique para ver os pares de ${l.subcategoria_a}`),
+        onclick: acao,
+        onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); acao(e); } },
+      },
+      // data-rotulo: no celular cada linha vira um bloco, e o nome da coluna aparece antes do valor (CSS).
+      el('th', { scope: 'row', class: 'pd-vaz__nome', 'data-rotulo': COLUNAS[0] }, nomeQuebravel(a)),
+      el('td', { class: 'pd-vaz__nome', 'data-rotulo': COLUNAS[1] }, nomeQuebravel(b)),
+      el('td', { class: 'num', 'data-rotulo': COLUNAS[2] }, semB),
+      el('td', { class: 'pd-vaz__levam', 'data-rotulo': COLUNAS[3] }, levam),
+      el('td', { class: 'num', 'data-rotulo': COLUNAS[4] }, valor));
+    })));
+  v.tabela.replaceChildren(tabela);
+}
 
 // --------------------------------------------------------------------------- a linha de concentração
 

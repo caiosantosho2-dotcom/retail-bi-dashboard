@@ -44,6 +44,35 @@ export const FONTE = {
   pesoForte: Number(cssVar('--fw-strong')),
 };
 
+// v5 (B3): medir e quebrar rótulos antes de passar ao ECharts. O overflow 'break' do ECharts não parte "MEAT/MEAT" e
+// deixava o texto passar da largura reservada, cortado à esquerda do gráfico. Aqui a quebra é só entre palavras e depois de
+// "/", e o ECharts recebe as linhas prontas (com "\n"), então mede a largura de verdade.
+let medidor = null;
+/** Largura em px de um texto na fonte dos rótulos dos gráficos. */
+export function larguraTexto(texto, peso = FONTE.peso, tamanho = FONTE.rotulo) {
+  medidor ??= document.createElement('canvas').getContext('2d');
+  medidor.font = `${peso} ${tamanho}px ${FONTE.familia}`;
+  return Math.max(...String(texto).split('\n').map((l) => medidor.measureText(l).width));
+}
+
+/** Quebra o texto em linhas de até `largura` px, só entre palavras e depois de "/"; uma palavra maior fica inteira. */
+export function quebrarRotulo(texto, largura, peso = FONTE.peso, tamanho = FONTE.rotulo) {
+  const pedacos = String(texto).match(/[^\s/]+\/?|\s+/g) ?? [];
+  const linhas = [];
+  let atual = '';
+  for (const p of pedacos) {
+    const tentativa = atual + p;
+    if (atual.trim() && /\S/.test(p) && larguraTexto(tentativa.trimEnd(), peso, tamanho) > largura) {
+      linhas.push(atual.trimEnd());
+      atual = p;
+    } else {
+      atual = tentativa;
+    }
+  }
+  if (atual.trim()) linhas.push(atual.trimEnd());
+  return linhas.join('\n');
+}
+
 function luminancia(hex) {
   const h = hex.replace('#', '');
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)

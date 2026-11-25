@@ -22,6 +22,15 @@ export const fmt = {
   gap: (v) => (ausente(v) ? '—' : `${v < 0 ? '−' : '+'}US$ ${casas(2).format(Math.abs(v))}`),
   /** participação ou precisão, fração -> 32% (abaixo de 1%, uma casa: 0,4%) */
   part: (v) => (ausente(v) ? '—' : `${casas(Math.abs(v) < 0.01 && v !== 0 ? 1 : 0).format(cem(v))}%`),
+  /**
+   * v5 (B5.7), só no bloco "Quem compra A e não leva B": abaixo de 10%, 1 casa (7,3% vs. 5,8%); a partir de 10%, sem casa
+   * (23%). O arredondamento decide: 9,96% vira "10%". O resto do site segue com `part` (duas regras, a unificar depois).
+   */
+  taxa: (v) => {
+    if (ausente(v)) return '—';
+    const umaCasa = Math.round(cem(v) * 10) / 10;
+    return Math.abs(umaCasa) < 10 ? `${casas(1).format(umaCasa)}%` : `${casas(0).format(cem(v))}%`;
+  },
   /** fração -> 35,2% */
   pct: (v, n = 1) => (ausente(v) ? '—' : `${casas(n).format(cem(v))}%`),
   /** fração de pontos percentuais -> +1,2 p.p. */

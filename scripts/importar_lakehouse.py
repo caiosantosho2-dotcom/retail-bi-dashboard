@@ -19,7 +19,7 @@ import yaml
 from jsonschema import Draft202012Validator
 
 RAIZ = Path(__file__).resolve().parent.parent
-VERSAO_CONTRATO = "5.1"
+VERSAO_CONTRATO = "5.2"
 MANIFEST = "manifest.json"
 # Arquivos que saíram do v4 (decisões G36 e G38 do lakehouse): somem de site/data na troca.
 SAIRAM = ("segmentos.json", "lista_acao.json", "migracao*.json", "lojas*.json", "regioes*.json", "perfis.json",

@@ -3,7 +3,7 @@
 // comparação e o top 10 de subcategorias (direita). Responde ao período, ao segmento e ao departamento; sem departamento
 // selecionado, a ficha é "Todos os departamentos". O dinheiro em risco é fixo nas 26 semanas (o risco é uma foto).
 import { SEGMENTOS, chaveSubconjunto } from '../agregados.js';
-import { COR, FONTE, SEG_CORES, base, criarGrafico, misturar, textoSobre } from '../charts/tema.js';
+import { COR, FONTE, SEG_CORES, base, criarGrafico, larguraTexto, misturar, quebrarRotulo, textoSobre } from '../charts/tema.js';
 import { TITULO_TEMPO, carregarTempo, desenharTempo } from '../charts/tempo.js';
 import { avisoAmostra, cabecalhoCard, controleSegmentado, definirEtiquetas, definirInfo, el, erroDeCarga, info, painelGrafico, preencherTabela, tabelaPares } from '../componentes.js';
 import { carregar, linhas } from '../dados.js';
@@ -12,6 +12,8 @@ import { OPACIDADE_FORA, clicar, ligarGrafico, ligarLista, limpar } from '../sel
 
 const TODOS = 'todos';
 const TOP_PARES = 10;
+const ALTURA_BARRA_SUB = 32;   // v5 (B3): px por barra do "Top 10 subcategorias" (cabe o nome em duas linhas)
+const LARGURA_ROTULO_SUB = 150;
 const NOMES_PERIODO = { '4s': 'últimas 4 semanas', '13s': '13 semanas', '26s': '26 semanas', base: 'base inteira' };
 const ATRIBUTOS = [
   { chave: 'participacao', nome: 'Participação no faturamento', curto: 'Participação', formato: (v) => fmt.pct(v) },
@@ -329,6 +331,18 @@ function indice(v) {
   return `${seta}${fmt.decimal(v, 0)}`;
 }
 
+// v5 (B3): nenhum nome do radar sai do gráfico. Os eixos 2, 3, 5 e 6 ficam a 30° da horizontal; o raio é o maior que deixa
+// o nome mais largo desses caber, até os 58% de antes. Nome de duas palavras ("Marca própria") quebra entre elas.
+const RADAR_GAP = 6;
+const nomeRadar = (curto) => curto.replace(' ', '\n');
+function raioRadar() {
+  const g = blocos.graficos.radar;
+  const [W, H] = [g.getWidth(), g.getHeight()];
+  const lateral = Math.max(...ATRIBUTOS.filter((_, i) => i % 3 !== 0).map((x) => larguraTexto(nomeRadar(x.curto))));
+  const cabe = (W / 2 - lateral - 4) / Math.cos(Math.PI / 6) - RADAR_GAP;
+  return Math.max(30, Math.min(0.58 * Math.min(W, H) / 2, cabe));
+}
+
 function desenharPerfil(dep, ficha, seg, todos, sub) {
   const { subtitulo: nota, info: infoPerfil } = blocos.cabPerfil;
   const radar = blocos.perfil.querySelector('.ct-radar__grafico');
@@ -347,8 +361,8 @@ function desenharPerfil(dep, ficha, seg, todos, sub) {
       ...base(`Perfil de ${dep} entre os departamentos`, `Radar de ${dep} em percentil entre os departamentos: `
         + ATRIBUTOS.map((x) => `${x.curto} ${fmt.decimal(a[x.chave].percentil, 0)}`).join('; ') + '. Os valores reais estão na tabela logo abaixo.'),
       radar: {
-        indicator: ATRIBUTOS.map((x) => ({ name: x.curto, max: 100, min: 0 })),
-        center: ['50%', '53%'], radius: '58%', splitNumber: 4,
+        indicator: ATRIBUTOS.map((x) => ({ name: nomeRadar(x.curto), max: 100, min: 0 })),
+        center: ['50%', '53%'], radius: raioRadar(), splitNumber: 4, axisNameGap: RADAR_GAP,
         axisName: { color: COR.textoSecundario, fontSize: FONTE.rotulo },
         splitLine: { lineStyle: { color: COR.grade } }, splitArea: { show: false }, axisLine: { lineStyle: { color: COR.grade } },
       },
@@ -391,13 +405,20 @@ function desenharSubcategorias(dep) {
       return `${nome(s)}<br>${fmt.usd(s.faturamento)}<br>${fmt.part(s.participacao_pct)} do ${dep === TODOS ? 'total' : 'departamento'}`;
     } },
     xAxis: { type: 'value', show: false },
-    yAxis: { type: 'category', inverse: true, data: linhasDep.map(nome),
-             // v4.3 (item 22): nome inteiro, quebrando a linha (sem "…"); o nome completo também está no tooltip.
-             axisLabel: { color: COR.textoPrimario, fontSize: FONTE.rotulo, width: 150, overflow: 'break', lineHeight: 15 }, axisLine: { show: false } },
+    // v4.3 (item 22) e v5 (B3): nome inteiro, quebrado só entre palavras e depois de "/" (sem "…" e sem cortar à esquerda);
+    // as linhas vão prontas, para o containLabel medir a largura real. O nome completo também está no tooltip.
+    yAxis: { type: 'category', inverse: true, data: linhasDep.map((s) => quebrarRotulo(nome(s), LARGURA_ROTULO_SUB)),
+             axisLabel: { color: COR.textoPrimario, fontSize: FONTE.rotulo, lineHeight: 15 }, axisLine: { show: false } },
     series: [{ type: 'bar', name: 'Faturamento', barMaxWidth: 12, barCategoryGap: '30%',
                data: linhasDep.map((s) => s.faturamento), itemStyle: { color: COR.serie, borderRadius: [0, 4, 4, 0] },
                label: { show: true, position: 'right', color: COR.textoPrimario, fontSize: FONTE.rotulo, formatter: (p) => fmt.part(linhasDep[p.dataIndex].participacao_pct) } }],
   }, { notMerge: true });
+  // v5 (B3): altura proporcional ao número de barras (sem espaço grande entre elas, com 10 ou com 3).
+  const altura = `${linhasDep.length * ALTURA_BARRA_SUB + 8}px`;
+  if (blocos.subcategorias.grafico.style.height !== altura) {
+    Object.assign(blocos.subcategorias.grafico.style, { flex: 'none', height: altura });
+    blocos.graficos.subcategorias.resize();
+  }
   preencherTabela(blocos.subcategorias.tabela, [
     { titulo: 'Subcategoria', valor: nome },
     { titulo: 'Faturamento', valor: (s) => fmt.usd(s.faturamento), numero: true },

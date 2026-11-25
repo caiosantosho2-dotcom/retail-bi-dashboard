@@ -102,7 +102,7 @@ a { color: var(--link); }
 /* Lista de departamentos: popover abaixo do botão, com busca e caixas de seleção. */
 .filtro-departamento { position: relative; }
 /* v4.3: nome inteiro, quebrando a linha (sem "…"). */
-#botao-departamentos { width: 100%; text-align: left; white-space: normal; overflow-wrap: anywhere; border-radius: 16px; }
+#botao-departamentos { width: 100%; text-align: left; white-space: normal; overflow-wrap: normal; border-radius: 16px; }
 /* Na barra lateral, a lista abre logo abaixo do botão, no fluxo: a barra rola e cortaria um popover absoluto. */
 .popover {
   width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 10px;
@@ -116,7 +116,9 @@ a { color: var(--link); }
 }
 .opcao-departamento:hover { background: var(--surface-raised); }
 .opcao-departamento input { accent-color: var(--accent); margin: 0; }
-.opcao-departamento__nome { flex: 1; min-width: 0; }
+/* v5 (B3): a coluna do nome nunca fica mais estreita que a maior palavra (nada de palavra partida ou transbordando). */
+.opcao-departamento__nome { flex: 1 1 auto; min-width: min-content; overflow-wrap: normal; }
+.sem-quebra { white-space: nowrap; }
 .opcao-departamento__valor { color: var(--text-muted); font-size: var(--fs-min); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Etiquetas dos filtros ativos, removíveis. */
@@ -125,7 +127,7 @@ a { color: var(--link); }
 .etiqueta-filtro {
   display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 10px; border-radius: var(--radius-pill);
   background: var(--surface-raised); border: 1px solid var(--border); color: var(--text-primary); font-size: var(--fs-small);
-  max-width: 100%; overflow-wrap: anywhere;
+  max-width: 100%; overflow-wrap: normal;
 }
 .etiqueta-filtro__remover {
   appearance: none; border: 0; background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer;
@@ -310,7 +312,7 @@ a { color: var(--link); }
 }
 .item-lista:hover { background: var(--surface-raised); }
 .item-lista[aria-current] { background: var(--surface-raised); font-weight: 600; box-shadow: inset 2px 0 0 var(--accent); }
-.item-lista__nome { min-width: 0; overflow-wrap: anywhere; }
+.item-lista__nome { min-width: 0; overflow-wrap: normal; }
 .item-lista__marca { color: var(--text-muted); font-size: var(--fs-small); font-weight: var(--fw-body); }
 .item-lista__valor { color: var(--text-secondary); font-size: var(--fs-small); font-weight: var(--fw-body); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .item-lista__variacao { color: var(--text-muted); }
@@ -341,7 +343,8 @@ a { color: var(--link); }
 /* Pares de cesta (v4.3): tabela compacta, nomes inteiros (quebram a linha), números alinhados à direita. */
 .tabela-pares th, .tabela-pares td { padding: 3px 6px; }
 .tabela-pares thead th { white-space: normal; line-height: 1.2; }
-.tabela-pares .pares__nome { overflow-wrap: anywhere; }
+/* v5 (B3): quebra só entre palavras; a coluna de nome tem largura mínima para nenhuma palavra ser partida. */
+.tabela-pares .pares__nome { overflow-wrap: normal; min-width: 7.5em; }
 .tabela-pares .pares__dep { color: var(--text-secondary); }
 
 .ct-comparacao__tabela { margin-top: 6px; }
@@ -424,6 +427,41 @@ a { color: var(--link); }
 .rodape__link:focus-visible, .topbar__voltar:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .topbar__voltar { margin-left: auto; text-decoration: none; }
 
+/* ------------------------------------------------------------------ Cestas & Marcas: quem compra A e não leva B (v5) */
+/* Card principal: o primeiro da aba, com a borda de cima na cor primária. */
+.painel--principal { border-top: 3px solid var(--accent); }
+.pd-vaz__cabecalho { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 16px; }
+.pd-vaz__corpo { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: var(--gap) calc(2 * var(--pad)); margin-top: 8px; }
+.pd-vaz__numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.pd-vaz__numeros dt { color: var(--text-secondary); font-size: var(--fs-small); }
+.pd-vaz__numeros dd { margin: 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pd-vaz__frase { margin: 12px 0 0; color: var(--text-secondary); font-size: var(--fs-body); line-height: 1.45; }
+.pd-vaz__frase[hidden] { display: none; }
+.pd-vaz__frase strong { color: var(--text-primary); font-weight: 600; }
+.pd-vaz__destaque { font-size: 18px; font-variant-numeric: tabular-nums; }
+.pd-vaz__tabela { min-width: 0; }
+.pd-vaz__pares tbody tr { cursor: pointer; }
+.pd-vaz__pares tbody tr:hover { background: var(--surface-raised); }
+.pd-vaz__pares tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pd-vaz__pares tbody th { font-weight: var(--fw-body); }
+/* Nomes inteiros: quebra só entre palavras (e depois de "/"), com largura mínima; o nome completo fica no tooltip da linha. */
+.pd-vaz__nome { overflow-wrap: normal; min-width: 8em; }
+.pd-vaz__levam { min-width: 12em; }
+.pd-vaz__pares .num { white-space: nowrap; }
+/* As N campanhas escolhidas: fundo suave da primária e uma barra à esquerda (forma, além da cor); verde e vermelho não. */
+.pd-vaz__pares tbody tr.pd-vaz__linha--escolhida { background: var(--seq-1); }
+.pd-vaz__pares tbody tr.pd-vaz__linha--escolhida > th { box-shadow: inset 4px 0 0 var(--accent); font-weight: 600; }
+.pd-vaz__pares tbody tr[aria-pressed="true"] > :is(th, td) { border-bottom: 2px solid var(--accent); }
+
+/* Metodologia (v5): o método do bloco de vazamento, embaixo dos painéis do laboratório. */
+.metodo-vaz { margin-top: var(--gap); }
+.metodo-vaz__texto { max-width: 80ch; margin-top: 8px; font-size: var(--fs-small); line-height: 1.5; color: var(--text-primary); }
+.metodo-vaz__texto p { margin: 0 0 6px; }
+.metodo-vaz__rolagem { margin-top: 8px; overflow-x: auto; }
+.metodo-vaz__rolagem:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.metodo-vaz__tabela { min-width: 720px; }
+.metodo-vaz__tabela thead th { white-space: normal; }
+
 /* ------------------------------------------------------------------ desktop: cada aba cabe na tela, sem rolar */
 @media (min-width: 1024px) and (min-height: 700px) {
   .app { height: 100vh; min-height: 0; }
@@ -432,8 +470,13 @@ a { color: var(--link); }
   .app:has(.vg:not([hidden])) { height: auto; min-height: 100vh; }
   .vg:not([hidden]) { height: auto; grid-template-rows: auto auto 300px auto 300px; }
   .ct { grid-template-rows: minmax(0, 1fr); align-content: stretch; }
-  .pd { grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.3fr); align-content: stretch; }
+  /* v5: com o bloco de vazamento no topo, a aba passa de uma tela e rola na vertical, nunca para o lado. */
+  .app:has(.pd:not([hidden])) { height: auto; min-height: 100vh; }
+  .pd:not([hidden]) { height: auto; grid-template-rows: auto auto 440px 560px; }
   .lb { grid-template-rows: minmax(0, 0.85fr) minmax(0, 1.15fr); align-content: stretch; }
+  /* v5: a Metodologia ganhou o bloco de vazamento embaixo e rola; os painéis mantêm a altura que tinham em 1440x900. */
+  .app:has(.metodo-vaz) { height: auto; min-height: 100vh; }
+  .app:has(.metodo-vaz) .lb:not([hidden]) { height: auto; grid-template-rows: 308px 417px; }
   /* v4.3: a linha do tempo tem a mesma altura da Visão Geral (300 px); a aba pode rolar, nunca para o lado. */
   .ct-centro { grid-template-rows: auto 300px minmax(240px, 1fr); }
   .app:has(.ct:not([hidden])) { height: auto; min-height: 100vh; }
@@ -461,6 +504,7 @@ a { color: var(--link); }
   .pd-de { display: none; }
   .pd-tabela thead th { white-space: normal; }
   .pd-rede .painel__grafico { height: 420px; }
+  .pd-vaz__corpo { grid-template-columns: minmax(0, 1fr); }
   .lb-matrizes, .lb-estatisticas { grid-template-columns: minmax(0, 1fr); }
   /* Empilhado: o dinheiro em risco vai para o fim, depois da ficha (no desktop ele fica embaixo da lista). */
   .ct-esquerda { display: contents; }
@@ -493,5 +537,18 @@ a { color: var(--link); }
   .vg-quadrante { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .vg-quadrante > :is(.painel__grafico, .painel__tabela), .vg-quadrante__lado { grid-column: 1; grid-row: auto; }
   .vg-crm__numeros dd { font-size: 16px; }
+  .pd-vaz__numeros dd { font-size: 16px; }
+  /* v5: no celular as 5 colunas não cabem; cada linha vira um bloco (A e B em cima, os 3 valores embaixo, com o nome da
+     coluna antes). O cabeçalho continua na página para o leitor de tela. */
+  .pd-vaz__pares, .pd-vaz__pares tbody { display: block; }
+  .pd-vaz__pares thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pd-vaz__pares tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; padding: 8px 6px 8px 10px; border-bottom: 1px solid var(--grid); }
+  .pd-vaz__pares tbody :is(th, td) { display: block; padding: 0; border: 0; min-width: 0; text-align: left; }
+  .pd-vaz__pares tbody :is(th, td)::before { content: attr(data-rotulo); display: block; color: var(--text-secondary); font-size: var(--fs-min); font-weight: var(--fw-body); }
+  .pd-vaz__pares tbody .pd-vaz__levam { grid-column: 1 / -1; }
+  .pd-vaz__pares tbody tr.pd-vaz__linha--escolhida { box-shadow: inset 4px 0 0 var(--accent); }
+  .pd-vaz__pares tbody tr.pd-vaz__linha--escolhida > th { box-shadow: none; }
+  .pd-vaz__pares tbody tr[aria-pressed="true"] > :is(th, td) { border-bottom: 0; }
+  .pd-vaz__pares tbody tr[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
   .ct-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

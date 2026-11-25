@@ -25,7 +25,7 @@ TELA
 - [ ] T3. Critérios de aceite da spec conferidos um a um
 - [ ] T4. Números na tela contra os JSONs (seção abaixo)
 - [ ] T5. Interações: filtro → gráficos; os 4 gestos do modelo único de seleção em TODO gráfico e lista clicável, por clique real: tests/gestos.js (lista de alvos atualizada a cada tela nova); o período mudando os gráficos de todas as abas, e os itens fixos com a nota; etiquetas de filtro ativo; troca de aba mantém os filtros
-- [ ] T6. Layout em 1440×900 (sem rolagem da página, menos a Visão Geral) e 390×844 (empilhado, legível)
+- [ ] T6. Layout em 1440×900 (rolam só para baixo a Visão Geral, Categorias, Cestas & Marcas e a Metodologia; nenhuma rola para o lado) e 390×844 (empilhado, legível)
 - [ ] T7. Acessibilidade: abas pelo teclado, aria nos gráficos, nenhuma informação só por cor
 REPOSITÓRIO
 - [ ] R1. git ls-files sem .duckdb, .parquet, config.yaml, .env, dado bruto
