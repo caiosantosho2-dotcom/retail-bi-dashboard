@@ -15,8 +15,8 @@ JSONs com contrato e não faz a conta dos números. Os modelos vieram do projeto
 |---|---|---|
 | **Visão Geral** | diretoria e gerência | 6 KPIs com a variação contra o ano anterior nas lojas comparáveis (*like-for-like*), o faturamento ao longo do período selecionado com o ano anterior tracejado, o faturamento por segmento, **quem o CRM deve acionar** com capacidade para N clientes (dois objetivos, comparados com a regra simples no teste), **onde agir no mix** (dispersão de participação vs. crescimento, com 4 quadrantes e 3 departamentos para defender primeiro) e os departamentos com o traço do ano anterior |
 | **Categorias** | comercial e category management | "Todos os departamentos" ou a ficha de um: faturamento, variação, clientes e quem compra por segmento, o faturamento ao longo do período, **o que se compra junto** (tabela compacta de pares: "Se compra", "Também leva", "% das vezes", "Vezes mais que o normal", "Cestas"), o perfil contra os outros departamentos, as 10 maiores subcategorias e o dinheiro em risco |
-| **Cestas & Marcas** | comercial e category management | quantas subcategorias fazem 80% do faturamento, a marca própria e a concentração de fornecedores por departamento, os pares que cada segmento compra junto bem mais que a média e, no fim, **o que vai junto na cesta**: a rede das 80 maiores subcategorias (clicar num nó mostra com o que ele vai junto) |
-| **Metodologia e validação** (link no rodapé) | quem quer ver o rigor | a curva ROC do modelo de risco de pausa contra a regra simples, a matriz de confusão, o CLV por segmento com o backtest e o teste de desconto entre segmentos |
+| **Cestas & Marcas** | comercial, category management, CRM e trade marketing | primeiro, **quem compra A e não leva B**: com 3, 5 ou 10 campanhas, os pares de subcategorias em que mais clientes compram A com frequência e nunca levam B, com clientes únicos, "até US$ X" de valor potencial e o resultado do teste com dados antigos (sempre todos os clientes, nas últimas 26 semanas da base; o CRM recebe a lista, o painel mostra o resumo). Depois, quantas subcategorias fazem 80% do faturamento, a marca própria e a concentração de fornecedores por departamento, os pares que cada segmento compra junto bem mais que a média e, no fim, **o que vai junto na cesta**: a rede das 80 maiores subcategorias (clicar num nó mostra com o que ele vai junto) |
+| **Metodologia e validação** (link no rodapé) | quem quer ver o rigor | a curva ROC do modelo de risco de pausa contra a regra simples, a matriz de confusão, o CLV por segmento com o backtest, o teste de desconto entre segmentos e o método do bloco "Quem compra A e não leva B", com o teste para 3, 5 e 10 campanhas |
 
 **O gráfico de tempo** mostra só o período selecionado: um ponto por dia em 4 semanas e um por semana em 13, 26 semanas e
 na base inteira. Em 4, 13 e 26 semanas, a linha é das lojas comparáveis do período, com o ano anterior tracejado. Por isso
@@ -38,8 +38,9 @@ departamento; nos outros gráficos a tabela está na página para o leitor de te
 
 **Onde agir no mix** marca no gráfico os 3 destaques só com o número (1, 2, 3), porque os nomes estão na lista "Defender
 primeiro" ao lado; o departamento selecionado leva o nome, e os outros pontos têm tooltip. O bloco não mostra gráfico quando o recorte é só "Em pausa": o segmento é definido por ter parado de comprar,
-então o crescimento cai por construção. Com "Em pausa" junto de outros segmentos, o bloco mostra uma etiqueta de aviso. Em 1440×900, a Visão Geral e
-Categorias (desde a v4.3, com a linha do tempo da mesma altura da Visão Geral) rolam a página; nenhuma aba rola para o lado.
+então o crescimento cai por construção. Com "Em pausa" junto de outros segmentos, o bloco mostra uma etiqueta de aviso. Em 1440×900, a Visão Geral,
+Categorias (desde a v4.3, com a linha do tempo da mesma altura da Visão Geral), Cestas & Marcas e a Metodologia (desde a v5, com o
+bloco de vazamento de cesta) rolam a página; nenhuma aba rola para o lado.
 
 | Categorias | Cestas & Marcas |
 |---|---|
@@ -109,7 +110,7 @@ para quem tem cache antigo não misturar versões. Localmente, esse passo não �
    venv\Scripts\python scripts\importar_lakehouse.py
    ```
 
-O importador confere a versão do contrato (5.1), valida cada JSON e confere bytes e sha256 contra o manifest. Só depois troca
+O importador confere a versão do contrato (5.2), valida cada JSON e confere bytes e sha256 contra o manifest. Só depois troca
 `site/data/` e mostra um resumo: arquivos copiados e removidos, bytes da abertura, base e commit do lakehouse. Ele avisa se a
 exportação veio de um estado sem commit. Importar não prova que a conta está certa: isso quem confere é o pipeline.
 
@@ -139,5 +140,11 @@ pipeline antigo (guardado na tag `v3-rag`). O que mudou e por quê está em
 curto + ⓘ). Nenhum dado mudou. O que mudou está em [`docs/mudancas/resumo_v4_2.md`](docs/mudancas/resumo_v4_2.md), e a
 validação em [`docs/validacao/v4_2_visual.md`](docs/validacao/v4_2_visual.md). As capturas acima ainda são do tema escuro
 (v4.1): serão refeitas depois da conferência visual.
+
+**v5, bloco "Quem compra A e não leva B" (vazamento de cesta):** primeiro card de Cestas & Marcas, com contrato 5.2 (só
+acréscimo), e os ajustes visuais que ficaram da v4.3 (nenhuma palavra partida, Top 10 sem espaços grandes, nenhum rótulo de
+eixo cortado). Spec em [`docs/spec_v5_vazamento_cesta.md`](docs/spec_v5_vazamento_cesta.md); o que mudou em
+[`docs/mudancas/resumo_v5.md`](docs/mudancas/resumo_v5.md), e a validação em
+[`docs/validacao/v5_painel.md`](docs/validacao/v5_painel.md). Sem capturas de tela novas.
 
 Fase futura, fora do escopo atual: os dados de encarte e ponta de gôndola (`causal_data`).

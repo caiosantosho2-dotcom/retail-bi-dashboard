@@ -4,7 +4,7 @@
 // seleções locais de uma aba que viram filtro (subcategoria) ganham etiqueta aqui, só na aba delas.
 import { SEGMENTOS } from './agregados.js';
 import { SEG_CORES } from './charts/tema.js';
-import { el, etiquetaSegmento } from './componentes.js';
+import { el, etiquetaSegmento, nomeQuebravel } from './componentes.js';
 import { fmt } from './formatar.js';
 import { filtrosLocais, iniciarSelecao, limpar as limparSelecao } from './selecao.js';
 
@@ -76,7 +76,8 @@ export function iniciarFiltros(estadoGlobal, listaDepartamentos) {
         else estado.filtros.departamentos.delete(d.departamento);
         avisar();
       } }),
-      el('span', { class: 'opcao-departamento__nome' }, d.departamento),
+      // v5 (B3): nome inteiro, quebrando só entre palavras.
+      el('span', { class: 'opcao-departamento__nome' }, nomeQuebravel(d.departamento)),
       el('span', { class: 'opcao-departamento__valor' },
         d.amostra_pequena ? '⚠ ' : '',
         d.faturamento_26s > 0 ? fmt.usdGrande(d.faturamento_26s) : 'sem venda em 26 semanas')))));

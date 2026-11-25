@@ -255,7 +255,7 @@ function desenharQuadrante(periodo, filtros) {
     temEmPausa(subconjunto) ? AVISO_COM_EM_PAUSA : null,
     ...regras]);
   const titulo = `Onde agir no mix de departamentos, ${NOMES_PERIODO[periodo]}`;
-  blocos.graficos.quadrante.setOption(opcaoQuadrante(recorte, filtros.departamentos, titulo), { notMerge: true });
+  blocos.graficos.quadrante.setOption(opcaoQuadrante(recorte, filtros.departamentos, titulo, blocos.graficos.quadrante.getWidth()), { notMerge: true });
 
   const destaques = destaquesDe(recorte);
   // v4.3 (item 17): na lista, o dinheiro curto; o valor exato fica no title e na tabela.

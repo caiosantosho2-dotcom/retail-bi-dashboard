@@ -187,6 +187,18 @@ export function controleSegmentado(classe, rotulo, opcoes) {
     }, o.rotulo))));
 }
 
+/**
+ * v5 (B3): nome de subcategoria que quebra só entre palavras. O CSS não corta palavra (overflow-wrap normal); a barra
+ * ("CRACKERS/MISC BKD FD") ganha um ponto de quebra opcional (<wbr>) logo depois dela, para o nome caber sem quebrar no meio.
+ */
+export function nomeQuebravel(nome) {
+  const partes = String(nome).split('/');
+  // A palavra com hífen ("MEAT-PCKGD") fica inteira: o navegador quebraria depois do hífen, no meio do nome.
+  const pedaco = (texto) => texto.split(/(\s+)/).filter(Boolean)
+    .map((t) => (/\S-\S/.test(t) ? el('span', { class: 'sem-quebra' }, t) : t));
+  return partes.flatMap((p, i) => (i < partes.length - 1 ? [...pedaco(`${p}/`), document.createElement('wbr')] : pedaco(p)));
+}
+
 /** "11×" (as vezes mais que o normal, o lift arredondado; uma casa abaixo de 10). O "×" aqui é multiplicador. */
 export const vezes = (lift) => `${fmt.decimal(lift, lift < 10 ? 1 : 0)}×`;
 
@@ -197,8 +209,8 @@ export const vezes = (lift) => `${fmt.decimal(lift, lift < 10 ? 1 : 0)}×`;
  */
 export function tabelaPares(pares, { legenda, departamento = false, indice = false } = {}) {
   const colunas = [
-    { titulo: 'Se compra', valor: (p) => p.de, classe: 'pares__nome' },
-    { titulo: 'Também leva', valor: (p) => p.leva, classe: 'pares__nome' },
+    { titulo: 'Se compra', valor: (p) => nomeQuebravel(p.de), classe: 'pares__nome' },
+    { titulo: 'Também leva', valor: (p) => nomeQuebravel(p.leva), classe: 'pares__nome' },
     ...(departamento ? [{ titulo: 'Departamento', valor: (p) => p.departamento, classe: 'pares__dep' }] : []),
     { titulo: '% das vezes', valor: (p) => fmt.part(p.confianca), numero: true },
     { titulo: 'Vezes mais que o normal', valor: (p) => vezes(p.lift), numero: true },

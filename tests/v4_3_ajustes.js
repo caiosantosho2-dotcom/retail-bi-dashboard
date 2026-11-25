@@ -51,7 +51,9 @@ async (page) => {
     // Pílula só nos filtros: a barra lateral e o botão "Filtros" que a abre no celular.
     const pilulas = elementos.filter((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius) >= 100 && !e.closest('.filtros') && e.id !== 'abrir-filtros' && e.textContent.trim()).map((e) => e.className || e.tagName);
     const reticencias = elementos.filter((e) => getComputedStyle(e).textOverflow === 'ellipsis').map((e) => e.className || e.id);
-    const etiquetas = [...painel.querySelectorAll('.painel__etiquetas')].map((e) => e.textContent).join(' | ');
+    // v5 (spec B2 e B5.4): o bloco "Quem compra A e não leva B" (.pd-vaz) não segue o filtro de segmento, então a etiqueta
+    // "todos os clientes" muda a leitura e fica. A regra contra etiqueta que repete filtro vale para os outros cards.
+    const etiquetas = [...painel.querySelectorAll('.painel__etiquetas')].filter((e) => !e.closest('.pd-vaz')).map((e) => e.textContent).join(' | ');
     return {
       ponto: (texto.match(/·/g) ?? []).length,
       vezesTexto: (texto.match(/[^\d\s]\s*×|×\s*[^\d\s]/g) ?? []).filter((x) => !/\d×/.test(x)),
@@ -249,8 +251,14 @@ async (page) => {
       r.item18 = await page.evaluate(() => !!document.querySelector('.ct-ordem .segmentado [data-ordem]'));
       // 20: sem botão "Tabela" nesta aba; as tabelas ficam para o leitor de tela.
       r.item20 = await page.evaluate(() => !document.querySelector('.painel-aba:not([hidden]) .botao-tabela') && !!document.querySelector('.ct-semanal .painel__tabela.sr-only table'));
-      // 22: nome inteiro no eixo das subcategorias (quebra, sem cortar).
-      r.item22 = await page.evaluate(() => echarts.getInstanceByDom(document.querySelector('.ct-subcategorias .painel__grafico')).getOption().yAxis[0].axisLabel.overflow === 'break');
+      // 22: nome inteiro no eixo das subcategorias. v5 (B3): a quebra vem pronta (linhas só entre palavras ou depois de
+      // "/"), sem "…" e sem truncar; juntando as linhas, volta o nome da tabela.
+      r.item22 = await page.evaluate(() => {
+        const eixo = echarts.getInstanceByDom(document.querySelector('.ct-subcategorias .painel__grafico')).getOption().yAxis[0];
+        const nomes = [...document.querySelectorAll('.ct-subcategorias .painel__tabela tbody th')].map((th) => th.textContent);
+        const juntar = (t) => t.split('\n').reduce((acc, l) => (acc.endsWith('/') ? acc + l : `${acc} ${l}`));
+        return eixo.axisLabel.overflow !== 'truncate' && eixo.data.length === nomes.length && eixo.data.every((t, k) => !t.includes('…') && juntar(t) === nomes[k]);
+      });
       // 24: "Selec." e "Índice" só com segmento ligado.
       const cabPerfil = () => page.evaluate(() => [...document.querySelectorAll('.ct-comparacao__tabela thead th')].map((x) => x.textContent));
       const sem = await cabPerfil();

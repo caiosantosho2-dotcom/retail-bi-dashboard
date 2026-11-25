@@ -56,7 +56,7 @@ Para mudar uma cor: altere o token, rode `check_contrast.py`, registre a mudanç
 - **As 3 abas e a página de metodologia:**
   - Visão Geral: KPIs no topo; tempo (8 colunas) e segmento (4); blocos de decisão, CRM (6) e mix (6); departamentos (12) embaixo.
   - Categorias: lista, ficha e contexto. No centro, o gráfico de tempo tem 300 px, a mesma altura da Visão Geral.
-  - Cestas & Marcas: resumo no topo; marcas (8) e pares (4) no meio; a rede (12) no fim.
+  - Cestas & Marcas: o bloco "Quem compra A e não leva B" (12, card principal, com a borda de cima na cor primária) no topo; depois o resumo; marcas (8) e pares (4) no meio; a rede (12) no fim. A aba rola para baixo (v5).
   - Metodologia (link no rodapé): ROC (7) e matriz (5) em cima; CLV (6) e desconto (6) embaixo.
 - **Celular (<768 px):** os blocos empilham numa coluna. As abas viram uma faixa com rolagem horizontal.
 

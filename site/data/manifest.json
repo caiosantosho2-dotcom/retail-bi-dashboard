@@ -1,7 +1,7 @@
 {
-  "versao_contrato": "5.1",
-  "gerado_em": "2026-11-04T11:30:43-03:00",
-  "base_hash": "040c15f100e0",
+  "versao_contrato": "5.2",
+  "gerado_em": "2026-11-25T16:56:34-03:00",
+  "base_hash": "4bf0b7ab6031",
   "periodo_base": {
     "inicio": "2016-01-01",
     "fim": "2017-12-11"
@@ -32,13 +32,18 @@
       "data_fim": "2017-12-05"
     }
   },
-  "lakehouse_commit": "90862147d72d49b21ddabdb576a7585d0cb92193",
+  "lakehouse_commit": "4f444ccc496430379afdc159cce6e234f0ca118e",
   "lakehouse_sujo": false,
+  "pipeline_etapas": [
+    "gold",
+    "export",
+    "reconcile"
+  ],
   "silver_versoes": {
-    "context/sales/fact_sales": 12,
-    "context/shared/dim_date": 12,
-    "context/customer/dim_household": 12,
-    "context/product/dim_product": 12
+    "context/sales/fact_sales": 19,
+    "context/shared/dim_date": 19,
+    "context/customer/dim_household": 19,
+    "context/product/dim_product": 19
   },
   "modelo": {
     "limiar_alerta": 0.17,
@@ -132,6 +137,81 @@
       "acao_recomendada": "Tratar o desconto como política geral, não por segmento: a diferença estatística existe só no papel e não justifica ajustar taxa para nenhum grupo. Para mexer na margem, olhar o desconto como um todo ou por categoria (não testado aqui)."
     }
   },
+  "parametros_vazamento": {
+    "semana_ini": 76,
+    "semana_fim": 101,
+    "min_cestas_a": 3,
+    "min_clientes_a": 100,
+    "min_lift_clientes": 1.5,
+    "campanhas": [
+      3,
+      5,
+      10
+    ],
+    "minimo_cestas_par": 200,
+    "bootstrap_repeticoes": 1000,
+    "grupos_condicao": {
+      "cachorro": [
+        "DOG FOODS",
+        "PET CARE SUPPLIES"
+      ],
+      "gato": [
+        "CAT FOOD",
+        "CAT LITTER",
+        "PET CARE SUPPLIES"
+      ],
+      "passaro": [
+        "BIRD SEED",
+        "PET CARE SUPPLIES"
+      ],
+      "bebe": [
+        "DIAPERS & DISPOSABLES",
+        "INFANT FORMULA",
+        "BABY FOODS",
+        "BABYFOOD",
+        "BABY HBC",
+        "INFANT CARE PRODUCTS"
+      ],
+      "tabaco": [
+        "CIGARETTES",
+        "CIGARS",
+        "TOBACCO OTHER"
+      ],
+      "alcool": [
+        "BEERS/ALES",
+        "DOMESTIC WINE",
+        "IMPORTED WINE",
+        "MISC WINE",
+        "LIQUOR"
+      ],
+      "higiene_feminina": [
+        "FEMININE HYGIENE"
+      ]
+    },
+    "excluir_como_b": [
+      "CIGARETTES",
+      "CIGARS",
+      "TOBACCO OTHER",
+      "SMOKING CESSATIONS",
+      "INFANT FORMULA",
+      "FAMILY PLANNING",
+      "ADULT INCONTINENCE",
+      "COLD AND FLU"
+    ],
+    "sazonalidade": {
+      "semanas": 52,
+      "top_semanas": 4,
+      "limite": 0.2
+    },
+    "max_pares_por_b": 1,
+    "teste": {
+      "foto": 85,
+      "semana_ini": 60,
+      "adocao_ini": 86,
+      "adocao_fim": 101,
+      "ajuste": "padronização direta pelos quartis de cestas na janela da foto"
+    }
+  },
   "bytes_abertura": 589137,
   "bytes_por_aba": {
     "categoria": {
@@ -141,10 +221,10 @@
       "base": 363179
     },
     "produtos": {
-      "4s": 359886,
-      "13s": 526074,
-      "26s": 593753,
-      "base": 716615
+      "4s": 383498,
+      "13s": 549686,
+      "26s": 617365,
+      "base": 740227
     },
     "laboratorio": {
       "4s": 26471,
@@ -212,7 +292,7 @@
       "carga": "abertura",
       "linhas": 24,
       "bytes": 9095,
-      "sha256": "16ad7da635671512f41d64303052ba30f0c7a021534e840f19153232d3bd2cc8"
+      "sha256": "3cf0a2f7e5cdbfc39ed06e4f3b2c390af54e59ee6d878c5c77da452d36f497e8"
     },
     {
       "nome": "departamentos_quadrante_4s.json",
@@ -514,6 +594,20 @@
       "bytes": 41371,
       "sha256": "d6f054b0aba3e92c3ed11e03e74bca5dfa3da9e52a2b5560d260cbfdd9d44124",
       "periodo": "base"
+    },
+    {
+      "nome": "vazamento_cesta.json",
+      "carga": "produtos",
+      "linhas": 44,
+      "bytes": 14764,
+      "sha256": "7151b149961f71906cd9f3b563063ffe3b18503861abfb514f8685b2a01d8def"
+    },
+    {
+      "nome": "vazamento_campanhas.json",
+      "carga": "produtos",
+      "linhas": 15,
+      "bytes": 8848,
+      "sha256": "f204ee07b01a7113418f6bb93e11a2ac102a75154c824dfda3c49b34e5b34627"
     },
     {
       "nome": "lab_roc.json",

@@ -74,12 +74,14 @@ class TesteImportar(unittest.TestCase):
         self._manifest(versao="4.0")
         self._falha_sem_mexer()
 
-    def test_contrato_e_o_5_1(self):
-        self.assertEqual(il.VERSAO_CONTRATO, "5.1")
+    def test_contrato_e_o_5_2(self):
+        self.assertEqual(il.VERSAO_CONTRATO, "5.2")
 
     def test_versao_anterior_recusada(self):
-        self._manifest(versao="5.0")
-        self._falha_sem_mexer()
+        for versao in ("5.0", "5.1", "5.3"):
+            with self.subTest(versao=versao):
+                self._manifest(versao=versao)
+                self._falha_sem_mexer()
 
     def test_arquivo_editado_depois_do_manifest(self):
         self._json(self.origem / "serie_4s.json", {"linhas": [2]})
@@ -111,6 +113,39 @@ class TesteImportar(unittest.TestCase):
 
         with mock.patch.object(Path, "rename", falha_na_nova):
             self._falha_sem_mexer()
+
+
+class TesteContratos52(unittest.TestCase):
+    """v5: o 5.2 só acrescenta. Os contratos que já existiam no 5.1 ficam iguais em conteúdo; os novos existem."""
+
+    CONTRATOS = Path(__file__).resolve().parent.parent / "contracts"
+    NOVOS = {"vazamento_cesta.schema.json", "vazamento_campanhas.schema.json"}
+
+    def test_contratos_novos_existem(self):
+        for nome in self.NOVOS:
+            self.assertTrue((self.CONTRATOS / nome).is_file(), nome)
+
+    def test_contratos_antigos_iguais_ao_5_1(self):
+        import subprocess
+        raiz = self.CONTRATOS.parent
+        antigos = subprocess.run(["git", "ls-tree", "--name-only", "8c91ed3", "contracts/"], cwd=raiz,
+                                 capture_output=True, text=True, check=True).stdout.split()
+        self.assertGreater(len(antigos), 20)
+        for caminho in antigos:
+            if caminho.endswith("manifest.schema.json"):
+                continue
+            antes = subprocess.run(["git", "show", f"8c91ed3:{caminho}"], cwd=raiz, capture_output=True, check=True).stdout
+            with self.subTest(contrato=caminho):
+                self.assertEqual(json.loads(antes.decode("utf-8")), json.loads((raiz / caminho).read_text(encoding="utf-8")))
+
+    def test_manifest_5_2_so_acrescenta(self):
+        import subprocess
+        raiz = self.CONTRATOS.parent
+        antes = json.loads(subprocess.run(["git", "show", "8c91ed3:contracts/manifest.schema.json"], cwd=raiz,
+                                          capture_output=True, check=True).stdout.decode("utf-8"))
+        agora = json.loads((self.CONTRATOS / "manifest.schema.json").read_text(encoding="utf-8"))
+        self.assertIn("parametros_vazamento", agora["properties"])
+        self.assertTrue(set(antes["properties"]) <= set(agora["properties"]))
 
 
 if __name__ == "__main__":

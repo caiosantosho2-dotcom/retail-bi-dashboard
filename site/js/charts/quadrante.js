@@ -4,7 +4,7 @@
 import { NOME_QUADRANTE } from '../decisao_textos.js';
 import { fmt } from '../formatar.js';
 import { OPACIDADE_FORA } from '../selecao.js';
-import { COR, FONTE, base } from './tema.js';
+import { COR, FONTE, base, larguraTexto } from './tema.js';
 
 /** Rótulo de cada quadrante no seu canto: participação baixa à esquerda, crescimento alto em cima. */
 const CANTOS = { investir: 'insideTopLeft', manter: 'insideTopRight', defender: 'insideBottomRight', rever: 'insideBottomLeft' };
@@ -43,8 +43,15 @@ function rotulosDosDestaques(lista, yMin, yMax) {
   return rotulos;
 }
 
-/** linhas: um recorte de departamentos_quadrante_<periodo>.json, com ao menos uma linha. */
-export function opcaoQuadrante(linhas, selecionados, titulo) {
+// v5 (B3): no celular o nome inteiro do eixo passava da borda; se não cabe na largura do gráfico, vai o curto.
+const NOME_X = 'Participação no faturamento (escala logarítmica)';
+const NOME_X_CURTO = 'Participação (escala logarítmica)';
+// O nome fica centrado na área do gráfico (grid: 52 px à esquerda, 12 à direita). Ele sai pela direita quando a metade
+// dele passa da metade da área mais os 12 px; 8 px de folga para a medida do canvas.
+const cabeNomeX = (largura) => larguraTexto(NOME_X) / 2 <= (largura - 64) / 2 + 12 - 8;
+
+/** linhas: um recorte de departamentos_quadrante_<periodo>.json, com ao menos uma linha. largura: a do gráfico, em px. */
+export function opcaoQuadrante(linhas, selecionados, titulo, largura = Infinity) {
   const lista = ordemDoGrafico(linhas);
   const { corte_participacao: corteP, corte_crescimento: corteC } = lista[0];
   const { xMin, xMax, yMin, yMax } = limites(lista, corteP, corteC);
@@ -69,7 +76,7 @@ export function opcaoQuadrante(linhas, selecionados, titulo) {
         + `Participação: ${fmt.part(l.participacao)}<br>Crescimento comparável: ${fmt.variacao(l.crescimento)}<br>`
         + `Contra o crescimento do total: ${fmt.gapCurto(l.valor_gap)}<br>${acao}`;
     } },
-    xAxis: { type: 'log', logBase: 10, min: xMin, max: xMax, name: 'Participação no faturamento (escala logarítmica)', nameGap: 22, ...nomeEixo,
+    xAxis: { type: 'log', logBase: 10, min: xMin, max: xMax, name: cabeNomeX(largura) ? NOME_X : NOME_X_CURTO, nameGap: 22, ...nomeEixo,
              splitLine: { show: false }, axisLabel: { color: COR.textoMudo, fontSize: FONTE.rotulo, formatter: (v) => fmt.pct(v, v < 0.01 ? 1 : 0) } },
     yAxis: { type: 'value', min: yMin, max: yMax, name: 'Crescimento comparável', nameGap: 38, nameRotate: 90, ...nomeEixo,
              axisLabel: { color: COR.textoMudo, fontSize: FONTE.rotulo, formatter: (v) => fmt.pct(v, 0) } },

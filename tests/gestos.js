@@ -42,6 +42,10 @@ async (page) => {
     { aba: 'aba-produtos', nome: 'Cestas & Marcas: nome do departamento na rede', dim: ['departamentos'],
       // O nome fica acima da âncora (verticalAlign bottom): o clique é 8 px acima.
       a: { grafico: '.pd-rede .painel__grafico', serie: 2, indice: 0, dy: -8 }, b: { grafico: '.pd-rede .painel__grafico', serie: 2, indice: 1, dy: -8 } },
+    // v5: a linha do bloco "Quem compra A e não leva B" seleciona a subcategoria A (a mesma dimensão do nó da rede).
+    // As linhas 0 e 2 têm A diferentes (VEGETABLES - SHELF STABLE e BEEF); a 1 repete o A da 0.
+    { aba: 'aba-produtos', nome: 'Cestas & Marcas: quem compra A e não leva B (linha)', dim: ['subcategoria'], unico: true,
+      a: { dom: '.pd-vaz__pares tbody tr', n: 0 }, b: { dom: '.pd-vaz__pares tbody tr', n: 2 } },
     { aba: 'aba-produtos', nome: 'Cestas & Marcas: marca própria (linha)', dim: ['departamentos'],
       a: { dom: '.pd-tabela tbody tr', n: 0 }, b: { dom: '.pd-tabela tbody tr', n: 1 } },
   ];
