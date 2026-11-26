@@ -63,14 +63,15 @@ test('os 2 números com 5 campanhas, segmento "todos" = JSON (e o gabarito da go
 });
 
 test('a primeira linha da tabela, com as colunas da spec', () => {
-  assert.deepEqual(COLUNAS, ['Se compra', 'Não leva', 'Clientes sem B', 'Levam B', 'Valor potencial']);
+  assert.deepEqual(COLUNAS, ['Se compra', 'Não leva', 'Clientes sem B', 'Quem compra A leva B', 'Todos levam B', 'Valor potencial']);
   const [l] = paresDaTabela(cesta);
-  assert.deepEqual(celulas(l), ['VEGETABLES - SHELF STABLE', 'DELI MEATS', '290', '69% dos compradores de A vs. 46% de todos', nb('até US$ 5,8 mil')]);
+  assert.deepEqual(celulas(l), ['VEGETABLES - SHELF STABLE', 'DELI MEATS', '290', '69%', '46%', nb('até US$ 5,8 mil')]);
   for (const linha of paresDaTabela(cesta)) {
     const c = celulas(linha);
     assert.equal(c[2], fmt.contagem(linha.clientes_sem_b));
-    assert.ok(c[3].startsWith(fmt.taxa(linha.adocao_b_dado_a)) && c[3].includes(`vs. ${fmt.taxa(linha.adocao_b_geral)} de todos`), c[3]);
-    assert.equal(c[4], `até ${fmt.usdGrande(linha.valor_potencial)}`);
+    assert.equal(c[3], fmt.taxa(linha.adocao_b_dado_a));
+    assert.equal(c[4], fmt.taxa(linha.adocao_b_geral));
+    assert.equal(c[5], `até ${fmt.usdGrande(linha.valor_potencial)}`);
   }
 });
 

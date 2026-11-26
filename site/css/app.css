@@ -316,6 +316,7 @@ a { color: var(--link); }
 .item-lista:hover { background: var(--surface-raised); }
 .item-lista[aria-current] { background: var(--surface-raised); font-weight: 600; box-shadow: inset 2px 0 0 var(--accent); }
 .item-lista__nome { min-width: 0; overflow-wrap: normal; }
+.item-lista__amostra { margin-left: 6px; padding: 0 6px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-secondary); font-size: var(--fs-min); font-weight: var(--fw-body); white-space: nowrap; }
 .item-lista__marca { color: var(--text-muted); font-size: var(--fs-small); font-weight: var(--fw-body); }
 .item-lista__valor { color: var(--text-secondary); font-size: var(--fs-small); font-weight: var(--fw-body); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .item-lista__variacao { color: var(--text-muted); }
@@ -459,7 +460,6 @@ a { color: var(--link); }
 .pd-vaz__pares tbody th { font-weight: var(--fw-body); }
 /* Nomes inteiros: quebra só entre palavras (e depois de "/"), com largura mínima; o nome completo fica no tooltip da linha. */
 .pd-vaz__nome { overflow-wrap: normal; min-width: 8em; }
-.pd-vaz__levam { min-width: 12em; }
 .pd-vaz__pares .num { white-space: nowrap; }
 /* As N campanhas escolhidas: fundo suave da primária e uma barra à esquerda (forma, além da cor); verde e vermelho não. */
 .pd-vaz__pares tbody tr.pd-vaz__linha--escolhida { background: var(--seq-1); }
@@ -551,14 +551,13 @@ a { color: var(--link); }
   .vg-quadrante > :is(.painel__grafico, .painel__tabela), .vg-quadrante__lado { grid-column: 1; grid-row: auto; }
   .vg-crm__numeros dd { font-size: 16px; }
   .pd-vaz__numeros dd { font-size: 16px; }
-  /* v5: no celular as 5 colunas não cabem; cada linha vira um bloco (A e B em cima, os 3 valores embaixo, com o nome da
+  /* v5: no celular as 6 colunas não cabem; cada linha vira um bloco (A e B em cima, os 4 valores embaixo, com o nome da
      coluna antes). O cabeçalho continua na página para o leitor de tela. */
   .pd-vaz__pares, .pd-vaz__pares tbody { display: block; }
   .pd-vaz__pares thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .pd-vaz__pares tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; padding: 8px 6px 8px 10px; border-bottom: 1px solid var(--grid); }
   .pd-vaz__pares tbody :is(th, td) { display: block; padding: 0; border: 0; min-width: 0; text-align: left; }
   .pd-vaz__pares tbody :is(th, td)::before { content: attr(data-rotulo); display: block; color: var(--text-secondary); font-size: var(--fs-min); font-weight: var(--fw-body); }
-  .pd-vaz__pares tbody .pd-vaz__levam { grid-column: 1 / -1; }
   .pd-vaz__pares tbody tr.pd-vaz__linha--escolhida { box-shadow: inset 4px 0 0 var(--accent); }
   .pd-vaz__pares tbody tr.pd-vaz__linha--escolhida > th { box-shadow: none; }
   .pd-vaz__pares tbody tr[aria-pressed="true"] > :is(th, td) { border-bottom: 0; }

@@ -18,7 +18,7 @@ atualizar(estado);
 // Os gráficos medem o espaço depois do primeiro desenho (o mesmo aviso que o painel dá ao trocar de aba).
 window.dispatchEvent(new CustomEvent('aba-visivel', { detail: 'painel-laboratorio' }));
 
-// v5: o bloco "Quem compra A e não leva B". O método é o mesmo texto do ⓘ do painel; a tabela traz o teste com dados antigos
+// v5: o bloco "Quem compra A e não leva B". O método é o mesmo texto do ⓘ do painel; a tabela traz o teste no histórico
 // das 3 capacidades, direto de vazamento_campanhas.json (segmento "todos"). Nenhuma conta aqui.
 async function desenharMetodoVazamento() {
   const alvo = document.getElementById('metodo-vazamento');
@@ -37,11 +37,11 @@ async function desenharMetodoVazamento() {
   ];
   alvo.replaceChildren(
     el('h2', { class: 'painel__titulo', id: 'metodo-vazamento-titulo' }, TITULO),
-    el('p', { class: 'painel__subtitulo' }, 'Regras, teste com dados antigos e limites do bloco de Cestas & Marcas'),
+    el('p', { class: 'painel__subtitulo' }, 'Regras, teste no histórico e limites do bloco de Cestas & Marcas'),
     el('div', { class: 'metodo-vaz__texto' }, metodoBloco(manifest.parametros_vazamento, cesta, lista.find((c) => c.campanhas === 5) ?? lista[0]).map((t) => el('p', {}, t))),
     // A tabela tem 8 colunas: no celular ela rola por dentro, e a página nunca rola para o lado.
-    el('div', { class: 'metodo-vaz__rolagem', tabindex: '0', role: 'region', 'aria-label': 'Teste com dados antigos por número de campanhas' }, el('table', { class: 'tabela metodo-vaz__tabela' },
-      el('caption', { class: 'sr-only' }, 'Teste com dados antigos por número de campanhas, todos os clientes'),
+    el('div', { class: 'metodo-vaz__rolagem', tabindex: '0', role: 'region', 'aria-label': 'Teste no histórico por número de campanhas' }, el('table', { class: 'tabela metodo-vaz__tabela' },
+      el('caption', { class: 'sr-only' }, 'Teste no histórico por número de campanhas, todos os clientes'),
       el('thead', {}, el('tr', {}, colunas.map(([t], i) => el('th', { scope: 'col', class: i ? 'num' : null }, t)))),
       el('tbody', {}, lista.map((c) => el('tr', {}, colunas.map(([, f], i) => el(i ? 'td' : 'th', { scope: i ? null : 'row', class: i ? 'num' : null }, f(c)))))))));
 }

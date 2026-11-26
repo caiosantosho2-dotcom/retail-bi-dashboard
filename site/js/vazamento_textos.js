@@ -12,7 +12,7 @@ export const LINHAS_TABELA = 10;
 export const TITULO = 'Quem compra A e não leva B';
 export const SUBTITULO = 'Clientes que compram A com frequência e nunca levam B';
 export const ETIQUETAS = ['últimas 26 semanas da base', 'todos os clientes'];
-export const COLUNAS = ['Se compra', 'Não leva', 'Clientes sem B', 'Levam B', 'Valor potencial'];
+export const COLUNAS = ['Se compra', 'Não leva', 'Clientes sem B', 'Quem compra A leva B', 'Todos levam B', 'Valor potencial'];
 
 const doBloco = (linhas) => linhas.filter((l) => l.segmento === SEGMENTO_BLOCO);
 
@@ -45,13 +45,14 @@ export function numerosDoBloco(campanha) {
   ];
 }
 
-/** As 5 células de uma linha da tabela (a ordem de COLUNAS). */
+/** As 6 células de uma linha da tabela (a ordem de COLUNAS). */
 export function celulas(linha) {
   return [
     linha.subcategoria_a,
     linha.subcategoria_b,
     fmt.contagem(linha.clientes_sem_b),
-    `${fmt.taxa(linha.adocao_b_dado_a)} dos compradores de A vs. ${fmt.taxa(linha.adocao_b_geral)} de todos`,
+    fmt.taxa(linha.adocao_b_dado_a),
+    fmt.taxa(linha.adocao_b_geral),
     `até ${fmt.usdGrande(linha.valor_potencial)}`,
   ];
 }

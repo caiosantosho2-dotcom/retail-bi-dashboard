@@ -174,7 +174,7 @@ function desenharLista(atual = departamentoAtual()) {
     comPares.length
       ? `Têm pares de cesta confiáveis (${fixos.manifest.parametros_cesta.minimo_cestas_par}+ cestas) neste período e segmento: ${comPares.join(', ')}.`
       : 'Nenhum departamento tem pares de cesta confiáveis neste período e segmento.',
-    '⚠ = amostra pequena (vai para o fim da lista).',
+    '"amostra pequena" ao lado do nome: o departamento tem menos de 0,1% do faturamento das 26 semanas, e os números dele oscilam muito; ele vai para o fim da lista.',
     'O valor ao lado é o faturamento (ou o % de desconto, na ordem por desconto) e a variação nas lojas comparáveis.',
   ]);
   const chave = { faturamento: (d) => d?.faturamento, crescimento: (d) => d?.atributos.crescimento.valor, desconto: (d) => d?.atributos.desconto.valor }[ordem];
@@ -198,7 +198,8 @@ function desenharLista(atual = departamentoAtual()) {
       title: filtro.has(f.departamento) ? 'Clique de novo para voltar a todos; Ctrl + clique soma ou tira' : 'Clique para abrir; Ctrl + clique soma ao filtro',
       onclick: (e) => clicar('departamentos', f.departamento, e),
     },
-    el('span', { class: 'item-lista__nome' }, f.amostra_pequena ? '⚠ ' : '', f.departamento,
+    el('span', { class: 'item-lista__nome' }, f.departamento,
+      f.amostra_pequena ? el('span', { class: 'item-lista__amostra' }, 'amostra pequena') : null,
       filtro.has(f.departamento) && f.departamento !== atual ? el('span', { class: 'item-lista__marca' }, ' (no filtro)') : null),
     valor(d)))));
   if (!itens.length && termo) blocos.lista.replaceChildren(el('li', { class: 'painel__vazio' }, 'Nenhum departamento com essa busca.'));

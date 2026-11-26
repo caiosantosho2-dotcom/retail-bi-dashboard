@@ -161,12 +161,12 @@ function desenharVazamento() {
   const linhas = paresDaTabela(dados.vazCesta);
   const tabela = el('table', { class: 'tabela pd-vaz__pares' },
     el('caption', { class: 'sr-only' }, `${TITULO}: os ${linhas.length} primeiros pares pela ordem das campanhas; as ${campanhas} primeiras linhas são as campanhas escolhidas`),
-    el('thead', {}, el('tr', {}, COLUNAS.map((c, i) => el('th', { scope: 'col', class: i >= 2 && i !== 3 ? 'num' : null }, c)))),
+    el('thead', {}, el('tr', {}, COLUNAS.map((c, i) => el('th', { scope: 'col', class: i >= 2 ? 'num' : null }, c)))),
     el('tbody', {}, linhas.map((l) => {
       const noA = noDe(l.subcategoria_a, l.departamento_a);
       const fora = deps().size > 0 && !deps().has(l.departamento_a) && !deps().has(l.departamento_b);
       const marcada = escolhida(l, campanhas);
-      const [a, b, semB, levam, valor] = celulas(l);
+      const [a, b, semB, levamA, levamTodos, valor] = celulas(l);
       const acao = (e) => { if (noA !== undefined) clicar('subcategoria', noA, e); };
       return el('tr', {
         class: [marcada ? 'pd-vaz__linha--escolhida' : '', fora ? 'pd-linha--fora' : ''].join(' ').trim() || null,
@@ -182,8 +182,9 @@ function desenharVazamento() {
       el('th', { scope: 'row', class: 'pd-vaz__nome', 'data-rotulo': COLUNAS[0] }, nomeQuebravel(a)),
       el('td', { class: 'pd-vaz__nome', 'data-rotulo': COLUNAS[1] }, nomeQuebravel(b)),
       el('td', { class: 'num', 'data-rotulo': COLUNAS[2] }, semB),
-      el('td', { class: 'pd-vaz__levam', 'data-rotulo': COLUNAS[3] }, levam),
-      el('td', { class: 'num', 'data-rotulo': COLUNAS[4] }, valor));
+      el('td', { class: 'num', 'data-rotulo': COLUNAS[3] }, levamA),
+      el('td', { class: 'num', 'data-rotulo': COLUNAS[4] }, levamTodos),
+      el('td', { class: 'num', 'data-rotulo': COLUNAS[5] }, valor));
     })));
   v.tabela.replaceChildren(tabela);
 }
