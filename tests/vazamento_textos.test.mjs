@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fmt } from '../site/js/formatar.js';
 import {
-  CAMPANHAS_PADRAO, COLUNAS, campanhasDe, celulas, escolhida, fraseTeste, incluiZero, infoBloco, linhaCampanhas, numerosDoBloco, paresDaTabela,
+  CAMPANHAS_PADRAO, COLUNAS, campanhasDe, celulas, comparacaoTeste, escolhida, incluiZero, infoBloco, linhaCampanhas, numerosDoBloco, paresDaTabela,
 } from '../site/js/vazamento_textos.js';
 
 const ler = (nome) => JSON.parse(readFileSync(new URL(`../site/data/${nome}`, import.meta.url), 'utf8'));
@@ -52,14 +52,14 @@ test('as N linhas destacadas são exatamente os pares da linha de campanhas, em 
   }
 });
 
-test('os 3 números com 5 campanhas, segmento "todos" = JSON (e o gabarito da gold)', () => {
+test('os 2 números com 5 campanhas, segmento "todos" = JSON (e o gabarito da gold); sem "Pares escolhidos"', () => {
   const c = linhaCampanhas(campanhas, 5);
   assert.deepEqual([c.pares.length, c.clientes_unicos, c.valor_potencial_total], [5, 911, 26567.03]);
   const numeros = numerosDoBloco(c);
-  assert.deepEqual(numeros.map((x) => x.rotulo), ['Pares escolhidos', 'Clientes únicos', 'Valor potencial']);
-  assert.deepEqual(numeros.map((x) => x.valor), ['5', '911', nb('Até US$ 26,6 mil')]);
-  assert.equal(numerosDoBloco(linhaCampanhas(campanhas, 3))[2].valor, nb('Até US$ 16,5 mil'));
-  assert.equal(numerosDoBloco(linhaCampanhas(campanhas, 10))[1].valor, '1.476');
+  assert.deepEqual(numeros.map((x) => x.rotulo), ['Clientes únicos', 'Valor potencial']);
+  assert.deepEqual(numeros.map((x) => x.valor), ['911', nb('Até US$ 26,6 mil')]);
+  assert.equal(numerosDoBloco(linhaCampanhas(campanhas, 3))[1].valor, nb('Até US$ 16,5 mil'));
+  assert.equal(numerosDoBloco(linhaCampanhas(campanhas, 10))[0].valor, '1.476');
 });
 
 test('a primeira linha da tabela, com as colunas da spec', () => {
@@ -86,25 +86,39 @@ test('B5.7: percentual abaixo de 10% com 1 casa, a partir de 10% sem casa; sem c
   assert.ok(textos.every((t) => !/US\$\s?[\d.]+,\d\d\b/.test(t)), 'centavo no bloco');
 });
 
-test('frase do teste: o intervalo não inclui zero nas 3 capacidades, e a frase afirma (gabarito: 23,1% vs. 13,7% com 5)', () => {
+test('teste histórico: comparação compacta, sem frase; sem etiqueta quando o intervalo não inclui zero (gabarito: 23% vs. 14% com 5)', () => {
   const c = linhaCampanhas(campanhas, 5);
   assert.deepEqual([c.hist_adocao_sinalizados, c.hist_adocao_demais_ajustada, c.hist_ic95_inf, c.hist_ic95_sup], [0.2312, 0.1371, 6.1, 12.93]);
-  assert.equal(fraseTeste(c).texto, 'No teste com dados antigos, 23% dos clientes sinalizados passaram a comprar B, contra 14% de clientes parecidos.');
-  for (const n of [3, 5, 10]) assert.equal(fraseTeste(linhaCampanhas(campanhas, n)).afirma, true);
+  assert.deepEqual(comparacaoTeste(c), {
+    rotulo: 'Passaram a comprar B depois',
+    linhas: [
+      { rotulo: 'Clientes da lista', valor: '23%', fracao: 0.2312, destaque: true },
+      { rotulo: 'Clientes parecidos', valor: '14%', fracao: 0.1371, destaque: false },
+    ],
+    etiqueta: null,
+  });
+  for (const n of [3, 5, 10]) {
+    const k = comparacaoTeste(linhaCampanhas(campanhas, n));
+    assert.equal(k.etiqueta, null, `${n} campanhas`);
+    assert.deepEqual(k.linhas.map((l) => l.valor), [fmt.taxa(linhaCampanhas(campanhas, n).hist_adocao_sinalizados), fmt.taxa(linhaCampanhas(campanhas, n).hist_adocao_demais_ajustada)]);
+  }
 });
 
-test('frase do teste com o zero dentro do intervalo, e sem teste', () => {
+test('teste histórico com o zero dentro do intervalo: etiqueta curta; sem teste: nada', () => {
   const c = { ...linhaCampanhas(campanhas, 5), hist_adocao_sinalizados: 0.073, hist_adocao_demais_ajustada: 0.058, hist_ic95_inf: -0.4, hist_ic95_sup: 3.2 };
   assert.equal(incluiZero(c), true);
-  assert.equal(fraseTeste(c).texto, 'No teste com dados antigos, 7,3% dos clientes sinalizados passaram a comprar B, contra 5,8% de clientes parecidos; a diferença é pequena demais para afirmar que o sinal é real.');
-  assert.equal(fraseTeste(linhaCampanhas(campanhas.filter((l) => l.segmento === 'Fiéis').map((l) => ({ ...l, segmento: 'todos' })), 5)), null);
+  const k = comparacaoTeste(c);
+  assert.equal(k.etiqueta, 'diferença não confirmada');
+  assert.deepEqual(k.linhas.map((l) => l.valor), ['7,3%', '5,8%']);
+  assert.equal(comparacaoTeste(linhaCampanhas(campanhas.filter((l) => l.segmento === 'Fiéis').map((l) => ({ ...l, segmento: 'todos' })), 5)), null);
 });
 
 test('ⓘ: um par nos Fiéis (contado do JSON), regras do manifest, intervalo e a lista do CRM', () => {
   assert.equal(cesta.filter((l) => l.segmento === 'Fiéis').length, 1);
   const texto = infoBloco(manifest.parametros_vazamento, cesta, linhaCampanhas(campanhas, 5)).join(' ');
   for (const trecho of ['só um par chega a ser 1,5 vez mais comum entre quem compra A', 'nenhum par chega a 100 compradores de A',
-    'pelo menos 3 cestas com A', 'comparados com clientes de atividade parecida', 'de 6,1 a 12,9 pontos', 'É um teto',
+    'pelo menos 3 cestas com A', 'Clientes parecidos = clientes sem A e sem B, com atividade parecida', 'Clientes da lista = compram A e não levam B',
+    '"diferença não confirmada" aparece quando o intervalo de 95% da diferença inclui o zero', 'de 6,1 a 12,9 pontos', 'É um teto',
     'O CRM recebe a lista de clientes; o painel mostra o resumo.', 'as 5 primeiras linhas, com fundo e barra à esquerda, são as campanhas escolhidas', 'semana 85', 'semanas 86 a 101', 'mais de 20% da venda']) {
     assert.ok(texto.includes(trecho), trecho);
   }
@@ -112,9 +126,11 @@ test('ⓘ: um par nos Fiéis (contado do JSON), regras do manifest, intervalo e 
 
 test('B5.3 e B5.5: sem símbolos decorativos nem jargão no texto da tela (o ⓘ pode ter os termos)', () => {
   const c = linhaCampanhas(campanhas, 5);
-  const tela = [...COLUNAS, ...paresDaTabela(cesta).flatMap(celulas), ...numerosDoBloco(c).flatMap((x) => [x.rotulo, x.valor]), fraseTeste(c).texto,
+  const k = comparacaoTeste({ ...c, hist_ic95_inf: -1 });   // com a etiqueta, para ela entrar na conferência
+  const tela = [...COLUNAS, ...paresDaTabela(cesta).flatMap(celulas), ...numerosDoBloco(c).flatMap((x) => [x.rotulo, x.valor]),
+    k.rotulo, k.etiqueta, ...k.linhas.flatMap((l) => [l.rotulo, l.valor]),
     'Quem compra A e não leva B', 'Clientes que compram A com frequência e nunca levam B', 'últimas 26 semanas da base', 'todos os clientes', 'Campanhas'].join(' ');
-  for (const proibido of ['·', '⇄', '⚠', '◐', '→', '×', 'lift', 'Lift', 'rank', 'teto', 'foto', 'semana 85', 'elegível', 'O modelo ganha']) {
+  for (const proibido of ['·', '⇄', '⚠', '◐', '→', '×', 'lift', 'Lift', 'rank', 'teto', 'foto', 'semana 85', 'elegível', 'O modelo ganha', 'dados antigos', 'sinalizad', 'No teste']) {
     assert.ok(!tela.includes(proibido), proibido);
   }
 });

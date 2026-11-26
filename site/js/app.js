@@ -60,7 +60,17 @@ export function selecionarAba(idPainel, { focar = false } = {}) {
   mostrarModulo(idPainel).then(() => window.dispatchEvent(new CustomEvent('aba-visivel', { detail: idPainel })));
 }
 
-for (const aba of abasAtivas) aba.addEventListener('click', () => selecionarAba(aba.getAttribute('aria-controls')));
+// Correção de 26/11/2026: um clique numa aba antes do fim da inicialização (manifest e filtros ainda carregando) só anota
+// a aba pedida, e a inicialização abre essa aba no lugar da Visão Geral. Antes, a aba abria e logo depois a Visão Geral
+// passava por cima dela, com a aba já desenhada, só que escondida.
+let pronto = false;
+let abaPedida = null;
+for (const aba of abasAtivas) {
+  aba.addEventListener('click', () => {
+    if (pronto) selecionarAba(aba.getAttribute('aria-controls'));
+    else abaPedida = aba.getAttribute('aria-controls');
+  });
+}
 
 document.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
   const i = abasAtivas.indexOf(document.activeElement);
@@ -73,6 +83,7 @@ document.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
   }[e.key];
   if (!destino) return;
   e.preventDefault();
+  if (!pronto) { abaPedida = destino.getAttribute('aria-controls'); destino.focus(); return; }
   selecionarAba(destino.getAttribute('aria-controls'), { focar: true });
 });
 
@@ -135,4 +146,5 @@ try {
 } catch (erro) {
   console.error(erro);
 }
-selecionarAba('painel-visao-geral');
+pronto = true;
+selecionarAba(abaPedida ?? 'painel-visao-geral');

@@ -229,6 +229,28 @@ export function avisoAmostra(n) {
   return el('span', { class: 'aviso-amostra' }, `⚠ amostra pequena (n = ${n})`);
 }
 
+/**
+ * Desenha um card isolado (correção de 26/11/2026): um erro dentro de `desenhar` fica neste card, com uma mensagem curta
+ * no lugar do conteúdo e o erro completo no console, e não interrompe o desenho dos outros cards da aba. O cabeçalho (o
+ * primeiro filho do card) continua à vista; o desenho seguinte que der certo tira a mensagem. Devolve true se desenhou.
+ */
+export function desenharCard(card, nome, desenhar) {
+  const aviso = card.querySelector(':scope > .painel__erro');
+  try {
+    desenhar();
+    aviso?.remove();
+    delete card.dataset.erro;
+    return true;
+  } catch (erro) {
+    console.error(`Erro ao desenhar o card "${nome}":`, erro);
+    // Uma linha solta (não é .painel, como a da concentração): a mensagem toma o lugar do texto.
+    if (!card.classList.contains('painel')) { card.replaceChildren('Não foi possível mostrar esta linha.'); return false; }
+    if (!aviso) card.append(el('p', { class: 'painel__erro', role: 'status' }, 'Não foi possível mostrar este card.'));
+    card.dataset.erro = 'true';
+    return false;
+  }
+}
+
 /** Mensagem no lugar de um bloco que não carregou: nunca uma tela vazia sem explicação. */
 export function erroDeCarga(alvo, erro) {
   console.error(erro);

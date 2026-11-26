@@ -84,13 +84,17 @@ Nenhum número é escrito à mão nem calculado no navegador além de somas do q
 O site é estático e roda sozinho com os JSONs já importados em `site/data/`, sem banco nem lakehouse:
 
 ```
-python -m http.server 8000 --directory site
+python scripts/servidor_local.py
 ```
 
-e abra `http://localhost:8000` (não por `file://`: o `fetch` dos JSONs falha nele). A publicação no GitHub Pages é
+e abra `http://localhost:8000` (não por `file://`: o `fetch` dos JSONs falha nele). Use este servidor, e não o
+`python -m http.server`: o servidor puro não manda `Cache-Control`, e o Ctrl+F5 não renova os arquivos que uma aba pede
+depois de a página carregar. Assim, a aba Cestas & Marcas chegou a rodar com módulos antigos misturados aos novos. Ele
+também recusa conexões quando a página pede muitos arquivos de uma vez. O `servidor_local.py` manda `no-cache` e tem uma
+fila maior ([`docs/validacao/v5_1_correcao.md`](docs/validacao/v5_1_correcao.md)). A publicação no GitHub Pages é
 feita pelo workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) a cada mudança em `site/` na `main`. O
 workflow roda [`scripts/versionar_site.py`](scripts/versionar_site.py), que põe JS e CSS numa pasta com o hash do conteúdo,
-para quem tem cache antigo não misturar versões. Localmente, esse passo não é necessário.
+para quem tem cache antigo não misturar versões. Localmente, quem faz esse papel é o `servidor_local.py`.
 
 ## Regenerar os dados
 

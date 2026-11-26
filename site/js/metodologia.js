@@ -29,9 +29,9 @@ async function desenharMetodoVazamento() {
     ['Campanhas', (c) => fmt.contagem(c.campanhas)],
     ['Clientes únicos', (c) => fmt.contagem(c.clientes_unicos)],
     ['Valor potencial', (c) => `até ${fmt.usdGrande(c.valor_potencial_total)}`],
-    ['Sinalizados que passaram a comprar B', (c) => fmt.taxa(c.hist_adocao_sinalizados)],
+    ['Clientes da lista que passaram a comprar B', (c) => fmt.taxa(c.hist_adocao_sinalizados)],
     ['Demais, sem ajuste', (c) => fmt.taxa(c.hist_adocao_demais_bruta)],
-    ['Demais, com atividade parecida', (c) => fmt.taxa(c.hist_adocao_demais_ajustada)],
+    ['Clientes parecidos (atividade parecida)', (c) => fmt.taxa(c.hist_adocao_demais_ajustada)],
     ['Diferença (pontos percentuais)', (c) => pp(c.hist_diferenca_pp)],
     ['Intervalo de 95%', (c) => `${pp(c.hist_ic95_inf)} a ${pp(c.hist_ic95_sup)}`],
   ];

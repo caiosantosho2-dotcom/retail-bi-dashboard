@@ -206,6 +206,9 @@ a { color: var(--link); }
 .painel__grafico { flex: 1 1 auto; min-height: 0; }
 .painel__tabela { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .painel__vazio { color: var(--text-muted); }
+/* Card que falhou ao desenhar (desenharCard): fica o cabeçalho e a mensagem curta; o erro vai para o console. */
+.painel[data-erro="true"] > :not(:first-child, .painel__erro) { display: none; }
+.painel__erro { margin: 8px 0 0; color: var(--text-secondary); font-size: var(--fs-body); }
 
 .tabela { width: 100%; border-collapse: collapse; font-size: var(--fs-small); }
 .tabela caption { text-align: left; }
@@ -432,13 +435,23 @@ a { color: var(--link); }
 .painel--principal { border-top: 3px solid var(--accent); }
 .pd-vaz__cabecalho { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 16px; }
 .pd-vaz__corpo { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: var(--gap) calc(2 * var(--pad)); margin-top: 8px; }
-.pd-vaz__numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+/* Os 2 números, um em cada linha, cada valor inteiro numa linha só ("Até US$ 26,6 mil" não quebra). */
+.pd-vaz__numeros { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; }
 .pd-vaz__numeros dt { color: var(--text-secondary); font-size: var(--fs-small); }
-.pd-vaz__numeros dd { margin: 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.pd-vaz__frase { margin: 12px 0 0; color: var(--text-secondary); font-size: var(--fs-body); line-height: 1.45; }
-.pd-vaz__frase[hidden] { display: none; }
-.pd-vaz__frase strong { color: var(--text-primary); font-weight: 600; }
-.pd-vaz__destaque { font-size: 18px; font-variant-numeric: tabular-nums; }
+.pd-vaz__numeros dd { margin: 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Teste histórico em comparação compacta: rótulo, duas linhas com barra curta; a dos clientes da lista em peso 700. */
+.pd-vaz__teste { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--grid); }
+.pd-vaz__teste[hidden] { display: none; }
+.pd-vaz__teste-rotulo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 6px; color: var(--text-secondary); font-size: var(--fs-small); }
+.pd-vaz__comparacao { display: grid; gap: 4px; margin: 0; }
+.pd-vaz__comp { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.pd-vaz__comp dt { color: var(--text-primary); font-size: var(--fs-body); }
+.pd-vaz__comp dd { display: inline-flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; }
+.pd-vaz__barra { display: inline-block; width: 56px; height: 6px; border-radius: 3px; background: var(--grid); flex: none; }
+.pd-vaz__barra > span { display: block; height: 100%; border-radius: 3px; background: var(--seq-3); }
+.pd-vaz__comp-valor { min-width: 3.2em; text-align: right; font-size: var(--fs-body); font-variant-numeric: tabular-nums; }
+.pd-vaz__comp--destaque .pd-vaz__comp-valor { font-size: 18px; font-weight: 700; }
+.pd-vaz__comp--destaque .pd-vaz__barra > span { background: var(--accent); }
 .pd-vaz__tabela { min-width: 0; }
 .pd-vaz__pares tbody tr { cursor: pointer; }
 .pd-vaz__pares tbody tr:hover { background: var(--surface-raised); }

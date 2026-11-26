@@ -1,7 +1,8 @@
 // Executor local dos testes de tela (tests/v4_1_tela.js, tests/gestos.js, tests/v4_3_ajustes.js): roda o mesmo arquivo que o
 // browser_run_code_unsafe do Playwright MCP, num Chromium sem janela, e devolve as respostas e o console (erros e avisos,
 // erros de página, requisições que falharam e respostas 4xx/5xx). Sem captura de tela.
-// Uso, com o servidor em http://localhost:8000 (python -m http.server 8000 --directory site):
+// Uso, com o servidor em http://localhost:8000 (python scripts/servidor_local.py; o http.server puro serve versões
+// antigas do cache e recusa conexões, o que fazia o v5_tela.js falhar às vezes):
 //   $env:PW = "<pasta do pacote playwright>"; node tests/rodar_playwright.cjs tests/gestos.js 3 1440x900
 // O número é quantas vezes rodar o arquivo na mesma página (cada execução faz um passo ou uma aba).
 const { chromium } = require(process.env.PW);

@@ -34,10 +34,12 @@ export const paresDaTabela = (linhasCesta) => doBloco(linhasCesta)
 /** A linha está entre as N campanhas escolhidas? */
 export const escolhida = (linha, n) => linha.ordem_campanha !== null && linha.ordem_campanha <= n;
 
-/** Os 3 números do topo, já formatados, lidos da linha de campanhas. */
+/**
+ * Os 2 números do topo, já formatados, lidos da linha de campanhas. O número de pares escolhidos saiu (correção de
+ * 26/11/2026): é o próprio número de campanhas, já mostrado no controle.
+ */
 export function numerosDoBloco(campanha) {
   return [
-    { rotulo: 'Pares escolhidos', valor: fmt.contagem(campanha.pares.length) },
     { rotulo: 'Clientes únicos', valor: fmt.contagem(campanha.clientes_unicos) },
     { rotulo: 'Valor potencial', valor: `Até ${fmt.usdGrande(campanha.valor_potencial_total)}` },
   ];
@@ -61,17 +63,27 @@ export function incluiZero(campanha) {
   return inf <= 0 && sup >= 0;
 }
 
+export const ROTULO_TESTE = 'Passaram a comprar B depois';
+export const ETIQUETA_NAO_CONFIRMADA = 'diferença não confirmada';
+
 /**
- * A frase do teste histórico (spec B2), em pedaços para a tela pôr X e Y em destaque. Y é a adoção ajustada pela
- * atividade (hist_adocao_demais_ajustada). Sem teste (colunas nulas), devolve null.
+ * O teste histórico como comparação compacta (correção de 26/11/2026, no lugar da frase): o rótulo, duas linhas
+ * ("Clientes da lista" X%, "Clientes parecidos" Y%) e a etiqueta "diferença não confirmada" só quando o intervalo de 95%
+ * inclui o zero. Y é a adoção ajustada pela atividade (hist_adocao_demais_ajustada). `fracao` é o valor do JSON, para a
+ * barra curta. O método fica no ⓘ. Sem teste (colunas nulas), devolve null.
  */
-export function fraseTeste(campanha) {
+export function comparacaoTeste(campanha) {
   const { hist_adocao_sinalizados: x, hist_adocao_demais_ajustada: y } = campanha;
   const zero = incluiZero(campanha);
   if (x === null || y === null || zero === null) return null;
-  const pedacos = ['No teste com dados antigos, ', { forte: fmt.taxa(x) }, ' dos clientes sinalizados passaram a comprar B, contra ',
-    { forte: fmt.taxa(y) }, zero ? ' de clientes parecidos; a diferença é pequena demais para afirmar que o sinal é real.' : ' de clientes parecidos.'];
-  return { pedacos, texto: pedacos.map((p) => (typeof p === 'string' ? p : p.forte)).join(''), afirma: !zero };
+  return {
+    rotulo: ROTULO_TESTE,
+    linhas: [
+      { rotulo: 'Clientes da lista', valor: fmt.taxa(x), fracao: x, destaque: true },
+      { rotulo: 'Clientes parecidos', valor: fmt.taxa(y), fracao: y, destaque: false },
+    ],
+    etiqueta: zero ? ETIQUETA_NAO_CONFIRMADA : null,
+  };
 }
 
 const pp = (v) => fmt.decimal(v, 1);
@@ -114,10 +126,11 @@ export function metodoBloco(parametros, linhasCesta, campanha) {
 }
 
 function testeInfo(t, p, campanha) {
-  const metodo = `Teste com dados antigos: na foto da semana ${t.foto}, só com dados das semanas ${t.semana_ini} a ${t.foto} e as mesmas regras, `
-    + `os clientes sinalizados (compram A, sem B) foram comparados com "clientes parecidos": clientes sem A e sem B, comparados com clientes de `
-    + `atividade parecida. Na prática, a adoção deles é pesada pelos quartis do número de cestas dos sinalizados, porque quem compra A compra mais de tudo. `
-    + `Passar a comprar = comprar B nas semanas ${t.adocao_ini} a ${t.adocao_fim}.`;
+  const metodo = `"${ROTULO_TESTE}": teste feito na semana ${t.foto}, só com dados das semanas ${t.semana_ini} a ${t.foto} e as mesmas regras. `
+    + `Clientes da lista = compram A e não levam B (os que a campanha receberia). Clientes parecidos = clientes sem A e sem B, com atividade parecida: `
+    + `a adoção deles é pesada pelos quartis do número de cestas dos clientes da lista, porque quem compra A compra mais de tudo. `
+    + `Passar a comprar = comprar B nas semanas ${t.adocao_ini} a ${t.adocao_fim}. `
+    + `"${ETIQUETA_NAO_CONFIRMADA}" aparece quando o intervalo de 95% da diferença inclui o zero.`;
   if (incluiZero(campanha) === null) return metodo;
   const { hist_adocao_sinalizados: x, hist_adocao_demais_ajustada: y, hist_adocao_demais_bruta: bruta,
           hist_diferenca_pp: d, hist_ic95_inf: inf, hist_ic95_sup: sup, campanhas } = campanha;

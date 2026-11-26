@@ -7,11 +7,11 @@
 import { chaveSubconjunto } from '../agregados.js';
 import { contornoArredondado } from '../charts/geometria.js';
 import { COR, FONTE, base, criarGrafico } from '../charts/tema.js';
-import { cabecalhoCard, controleSegmentado, definirEtiquetas, definirInfo, el, erroDeCarga, etiquetaSegmento, info, nomeQuebravel, painelGrafico, preencherTabela, tabelaPares, vezes } from '../componentes.js';
+import { cabecalhoCard, controleSegmentado, definirEtiquetas, desenharCard, definirInfo, el, erroDeCarga, etiquetaSegmento, info, nomeQuebravel, painelGrafico, preencherTabela, tabelaPares, vezes } from '../componentes.js';
 import { carregar, linhas } from '../dados.js';
 import { fmt } from '../formatar.js';
 import { OPACIDADE_FORA, clicar, ligarGrafico, ligarLista, registrarDimensao } from '../selecao.js';
-import { CAMPANHAS_PADRAO, COLUNAS, ETIQUETAS, SUBTITULO, TITULO, campanhasDe, celulas, escolhida, fraseTeste, infoBloco, linhaCampanhas,
+import { CAMPANHAS_PADRAO, COLUNAS, ETIQUETAS, SUBTITULO, TITULO, campanhasDe, celulas, comparacaoTeste, escolhida, infoBloco, linhaCampanhas,
   numerosDoBloco, paresDaTabela } from '../vazamento_textos.js';
 
 const TOP_MARCAS = 12;
@@ -73,12 +73,24 @@ export async function iniciar(container, estadoGlobal) {
   ligarLista(ui.vazamento.tabela, 'tbody tr', 'subcategoria');
   window.addEventListener('selecao-mudou', (e) => {
     if (e.detail.dimensao !== 'subcategoria') return;
-    desenharVazamento();
-    if (!periodo) return;
-    desenharRede();
-    desenharPares();
+    desenharCards(periodo ? ['vazamento', 'rede', 'pares'] : ['vazamento']);
   });
-  desenharVazamento();
+  desenharCards(['vazamento']);
+}
+
+/**
+ * Cada card desenha isolado (desenharCard): um erro num deles vira uma mensagem curta no próprio card e o erro completo no
+ * console, e os outros continuam. Antes, um erro no bloco de vazamento interrompia atualizar() e deixava a aba em branco.
+ */
+const CARDS = {
+  vazamento: () => [ui.vazamento.painel, TITULO, desenharVazamento],
+  resumo: () => [ui.resumo, 'Concentração', desenharResumo],
+  rede: () => [ui.rede.painel, 'O que vai junto na cesta', desenharRede],
+  pares: () => [ui.pares, 'Pares que vão juntos', desenharPares],
+  marcas: () => [ui.marcas, 'Marca própria e fornecedores por departamento', desenharMarcas],
+};
+function desenharCards(nomes) {
+  for (const nome of nomes) desenharCard(...CARDS[nome]());
 }
 
 async function carregarPeriodo(p) {
@@ -100,11 +112,7 @@ export async function atualizar() {
   if (meu !== pedido) return;   // outro período chegou enquanto este carregava
   periodo = carregado;
   ui.graficos.rede.resize();
-  desenharVazamento();
-  desenharResumo();
-  desenharRede();
-  desenharPares();
-  desenharMarcas();
+  desenharCards(['vazamento', 'resumo', 'rede', 'pares', 'marcas']);
   requestAnimationFrame(() => ui.graficos.rede.resize());
 }
 
@@ -124,13 +132,13 @@ function montarVazamento() {
     info: cab.info,
     controle: el('div', { class: 'pd-vaz__controle' }),
     numeros: el('dl', { class: 'pd-vaz__numeros' }),
-    frase: el('p', { class: 'pd-vaz__frase', 'aria-live': 'polite' }),
+    teste: el('div', { class: 'pd-vaz__teste', 'aria-live': 'polite' }),
     tabela: el('div', { class: 'pd-vaz__tabela' }),
   };
   const painel = el('section', { class: 'painel painel--principal pd-vaz', 'aria-labelledby': 'pd-vaz-titulo' },
     el('header', { class: 'pd-vaz__cabecalho' }, cab.cabecalho, partes.controle),
     el('div', { class: 'pd-vaz__corpo' },
-      el('div', { class: 'pd-vaz__resumo' }, partes.numeros, partes.frase),
+      el('div', { class: 'pd-vaz__resumo' }, partes.numeros, partes.teste),
       partes.tabela));
   return { painel, ...partes };
 }
@@ -144,11 +152,9 @@ function desenharVazamento() {
   const linha = linhaCampanhas(dados.vazCampanhas, campanhas);
   v.controle.replaceChildren(controleSegmentado('pd-vaz__campanhas', 'Campanhas',
     campanhasDe(dados.vazCampanhas).map((n) => ({ rotulo: fmt.contagem(n), ligado: n === campanhas, dataset: { campanhas: String(n) },
-      aoClicar: () => { campanhas = n; desenharVazamento(); } }))));
+      aoClicar: () => { campanhas = n; desenharCards(['vazamento']); } }))));
   v.numeros.replaceChildren(...numerosDoBloco(linha).map((x) => el('div', {}, el('dt', {}, x.rotulo), el('dd', {}, x.valor))));
-  const frase = fraseTeste(linha);
-  v.frase.replaceChildren(...(frase ? frase.pedacos.map((p) => (typeof p === 'string' ? p : el('strong', { class: 'pd-vaz__destaque' }, p.forte))) : []));
-  v.frase.hidden = !frase;
+  desenharTeste(v.teste, comparacaoTeste(linha));
   definirInfo(v.info, infoBloco(dados.manifest.parametros_vazamento, dados.vazCesta, linha));
 
   const sel = no();
@@ -180,6 +186,22 @@ function desenharVazamento() {
       el('td', { class: 'num', 'data-rotulo': COLUNAS[4] }, valor));
     })));
   v.tabela.replaceChildren(tabela);
+}
+
+/**
+ * O teste histórico em comparação compacta: rótulo, duas linhas com barra curta (a da lista em destaque) e, só quando o
+ * intervalo inclui o zero, a etiqueta "diferença não confirmada". A barra é a fração do JSON sobre a maior das duas.
+ */
+function desenharTeste(alvo, c) {
+  alvo.hidden = !c;
+  if (!c) { alvo.replaceChildren(); return; }
+  const maior = Math.max(...c.linhas.map((l) => l.fracao), 0.0001);
+  alvo.replaceChildren(
+    el('p', { class: 'pd-vaz__teste-rotulo' }, c.rotulo, c.etiqueta ? el('span', { class: 'etiqueta-card pd-vaz__teste-etiqueta' }, c.etiqueta) : null),
+    el('dl', { class: 'pd-vaz__comparacao' }, c.linhas.map((l) => el('div', { class: `pd-vaz__comp${l.destaque ? ' pd-vaz__comp--destaque' : ''}` },
+      el('dt', {}, l.rotulo),
+      el('dd', {}, el('span', { class: 'pd-vaz__barra', 'aria-hidden': 'true' }, el('span', { style: `width:${(100 * l.fracao / maior).toFixed(1)}%` })),
+        el('span', { class: 'pd-vaz__comp-valor' }, l.valor))))));
 }
 
 // --------------------------------------------------------------------------- a linha de concentração
