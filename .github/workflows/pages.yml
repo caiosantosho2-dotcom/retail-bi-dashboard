@@ -26,6 +26,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       # Testes antes de publicar: se algum falhar, o job para aqui e nada vai para o Pages.
       - uses: actions/setup-node@v5
         with:
