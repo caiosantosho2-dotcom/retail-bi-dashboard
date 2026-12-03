@@ -1,5 +1,9 @@
 # Painel BI de Varejo (Dunnhumby)
 
+> Retail BI dashboard built on the public Dunnhumby *The Complete Journey* dataset, live on GitHub Pages.
+> It reads contract-validated JSON exported by a separate Delta Lake lakehouse and never computes metrics in the browser.
+> Three tabs plus a methodology page: KPIs, category deep-dives, basket leakage ("buys A, never B") and model validation.
+
 **Abrir o painel:** https://caiosantosho2-dotcom.github.io/retail-bi-dashboard/
 
 Painel de BI em uma página web, tema claro, com 3 abas (Visão Geral, Categorias e Cestas & Marcas) e uma página de
@@ -15,7 +19,7 @@ JSONs com contrato e não faz a conta dos números. Os modelos vieram do projeto
 |---|---|---|
 | **Visão Geral** | diretoria e gerência | 6 KPIs com a variação contra o ano anterior nas lojas comparáveis (*like-for-like*), o faturamento ao longo do período selecionado com o ano anterior tracejado, o faturamento por segmento, **quem o CRM deve acionar** com capacidade para N clientes (dois objetivos, comparados com a regra simples no teste), **onde agir no mix** (dispersão de participação vs. crescimento, com 4 quadrantes e 3 departamentos para defender primeiro) e os departamentos com o traço do ano anterior |
 | **Categorias** | comercial e category management | "Todos os departamentos" ou a ficha de um: faturamento, variação, clientes e quem compra por segmento, o faturamento ao longo do período, **o que se compra junto** (tabela compacta de pares: "Se compra", "Também leva", "% das vezes", "Vezes mais que o normal", "Cestas"), o perfil contra os outros departamentos, as 10 maiores subcategorias e o dinheiro em risco |
-| **Cestas & Marcas** | comercial, category management, CRM e trade marketing | primeiro, **quem compra A e não leva B**: com 3, 5 ou 10 campanhas, os pares de subcategorias em que mais clientes compram A com frequência e nunca levam B, com clientes únicos, "até US$ X" de valor potencial e o resultado do teste com dados antigos (sempre todos os clientes, nas últimas 26 semanas da base; o CRM recebe a lista, o painel mostra o resumo). Depois, quantas subcategorias fazem 80% do faturamento, a marca própria e a concentração de fornecedores por departamento, os pares que cada segmento compra junto bem mais que a média e, no fim, **o que vai junto na cesta**: a rede das 80 maiores subcategorias (clicar num nó mostra com o que ele vai junto) |
+| **Cestas & Marcas** | comercial, category management, CRM e trade marketing | primeiro, **quem compra A e não leva B**: com 3, 5 ou 10 campanhas, os pares de subcategorias em que mais clientes compram A com frequência e nunca levam B, com clientes únicos, "até US$ X" de valor potencial e o resultado do teste no histórico (sempre todos os clientes, nas últimas 26 semanas da base; o CRM recebe a lista, o painel mostra o resumo). Depois, quantas subcategorias fazem 80% do faturamento, a marca própria e a concentração de fornecedores por departamento, os pares que cada segmento compra junto bem mais que a média e, no fim, **o que vai junto na cesta**: a rede das 80 maiores subcategorias (clicar num nó mostra com o que ele vai junto) |
 | **Metodologia e validação** (link no rodapé) | quem quer ver o rigor | a curva ROC do modelo de risco de pausa contra a regra simples, a matriz de confusão, o CLV por segmento com o backtest, o teste de desconto entre segmentos e o método do bloco "Quem compra A e não leva B", com o teste para 3, 5 e 10 campanhas |
 
 **O gráfico de tempo** mostra só o período selecionado: um ponto por dia em 4 semanas e um por semana em 13, 26 semanas e
@@ -129,26 +133,23 @@ exportação veio de um estado sem commit. Importar não prova que a conta está
 Base pública Dunnhumby, *The Complete Journey*: 2.500 domicílios, 2 anos de compras. O painel mostra só agregados e não usa
 demografia.
 
+## CI
+
+Os testes de Node e de Python rodam no GitHub Actions antes de cada publicação, no mesmo workflow
+([`.github/workflows/pages.yml`](.github/workflows/pages.yml)). Se algum falhar, o site não é publicado e continua no ar a
+versão anterior.
+
 ## Estado
 
-Painel v4 pronto na branch `v4-lakehouse`, ainda não publicado: o site no ar continua sendo o redesenho v3, com 4 abas e o
-pipeline antigo (guardado na tag `v3-rag`). O que mudou e por quê está em
-[`docs/mudancas/resumo_v4.md`](docs/mudancas/resumo_v4.md), e a validação em
-[`docs/validacao/painel_v4.md`](docs/validacao/painel_v4.md).
+**v5 publicada no GitHub Pages:** tema claro, filtros na barra lateral, os dois blocos de decisão na Visão Geral e o bloco
+"Quem compra A e não leva B" (vazamento de cesta) em Cestas & Marcas, com contrato 5.2. O que mudou em cada versão:
 
-**v4.1, na branch `v4-1-decisao`, validada no navegador e ainda não publicada:** os dois blocos de decisão na Visão Geral. O que mudou está em
-[`docs/mudancas/resumo_v4_1.md`](docs/mudancas/resumo_v4_1.md), e a validação em
-[`docs/validacao/v4_1_painel.md`](docs/validacao/v4_1_painel.md).
+- [v4](docs/mudancas/resumo_v4.md): painel como consumidor do lakehouse, com contratos.
+- [v4.1](docs/mudancas/resumo_v4_1.md): os dois blocos de decisão na Visão Geral.
+- [v4.2](docs/mudancas/resumo_v4_2.md): tema claro, nova paleta e filtros na barra lateral.
+- [v4.3](docs/mudancas/resumo_v4_3.md): ajustes visuais.
+- [v5](docs/mudancas/resumo_v5.md): bloco de vazamento de cesta.
 
-**v4.2, ajuste visual:** tema claro, nova paleta, fonte maior, filtros na barra lateral e textos dos cards enxutos (subtítulo
-curto + ⓘ). Nenhum dado mudou. O que mudou está em [`docs/mudancas/resumo_v4_2.md`](docs/mudancas/resumo_v4_2.md), e a
-validação em [`docs/validacao/v4_2_visual.md`](docs/validacao/v4_2_visual.md). As capturas acima ainda são do tema escuro
-(v4.1): serão refeitas depois da conferência visual.
-
-**v5, bloco "Quem compra A e não leva B" (vazamento de cesta):** primeiro card de Cestas & Marcas, com contrato 5.2 (só
-acréscimo), e os ajustes visuais que ficaram da v4.3 (nenhuma palavra partida, Top 10 sem espaços grandes, nenhum rótulo de
-eixo cortado). Spec em [`docs/spec_v5_vazamento_cesta.md`](docs/spec_v5_vazamento_cesta.md); o que mudou em
-[`docs/mudancas/resumo_v5.md`](docs/mudancas/resumo_v5.md), e a validação em
-[`docs/validacao/v5_painel.md`](docs/validacao/v5_painel.md). Sem capturas de tela novas.
+As validações de cada versão ficam em [`docs/validacao/`](docs/validacao/).
 
 Fase futura, fora do escopo atual: os dados de encarte e ponta de gôndola (`causal_data`).
