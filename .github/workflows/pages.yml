@@ -5,7 +5,7 @@ name: Publicar no GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "scripts/versionar_site.py", ".github/workflows/pages.yml"]
+    paths: ["site/**", "tests/**", "scripts/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
