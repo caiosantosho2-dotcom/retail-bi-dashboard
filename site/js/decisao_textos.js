@@ -40,7 +40,7 @@ export function fraseHistorica(objetivo, modelo, regra) {
   const { campo } = OBJETIVOS[objetivo];
   const vencedor = modelo[campo] > regra[campo] ? 'modelo' : modelo[campo] < regra[campo] ? 'regra' : 'empate';
   const conclusao = { modelo: '', regra: 'A regra simples ganha.', empate: 'Empate.' }[vencedor];
-  const formato = objetivo === 'pausas' ? fmt.part : fmt.usdGrande;
+  const formato = objetivo === 'pausas' ? fmt.taxa : fmt.usdGrande;
   const [x, y] = [formato(modelo[campo]), formato(regra[campo])];
   // v4.2: a frase em pedaços, para a tela pôr X (modelo) e Y (regra simples) em destaque; o texto é o mesmo.
   const pedacos = objetivo === 'pausas'
@@ -48,8 +48,8 @@ export function fraseHistorica(objetivo, modelo, regra) {
     : [`Os ${n} primeiros concentravam `, { forte: x }, ' do valor das pausas reais, contra ', { forte: y }, ' pela regra simples.'];
   const texto = pedacos.map((p) => (typeof p === 'string' ? p : p.forte)).join('');
   const detalhe = objetivo === 'pausas'
-    ? `Das pausas reais da foto, a lista pegou ${fmt.part(modelo.pausas_capturadas_historica)}; a regra simples, ${fmt.part(regra.pausas_capturadas_historica)}.`
-    : `Do valor das pausas reais da foto, a lista pegou ${fmt.part(modelo.fracao_valor_capturado_historica)}; a regra simples, ${fmt.part(regra.fracao_valor_capturado_historica)}.`;
+    ? `Das pausas reais da foto, a lista pegou ${fmt.taxa(modelo.pausas_capturadas_historica)}; a regra simples, ${fmt.taxa(regra.pausas_capturadas_historica)}.`
+    : `Do valor das pausas reais da foto, a lista pegou ${fmt.taxa(modelo.fracao_valor_capturado_historica)}; a regra simples, ${fmt.taxa(regra.fracao_valor_capturado_historica)}.`;
   return { texto, pedacos, conclusao, vencedor, detalhe };
 }
 

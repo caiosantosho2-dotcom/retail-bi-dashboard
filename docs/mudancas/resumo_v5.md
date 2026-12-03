@@ -31,3 +31,10 @@ Nenhuma página rola para o lado. Os painéis do laboratório mantiveram a altur
 
 **Nenhuma conta nova no navegador.** Os números vêm de `vazamento_cesta.json`, `vazamento_campanhas.json` e do manifest. A
 única comparação é se o intervalo de 95% inclui o zero, para escolher entre as duas frases da spec.
+
+## Depois da v5: regra única de percentual e testes no CI
+
+| O que mudou | Por quê |
+|---|---|
+| **Uma regra só de percentual no site inteiro:** `fmt.part` saiu; todos os blocos usam `fmt.taxa` (abaixo de 10%, 1 casa; a partir de 10%, sem casa). Efeito visível: percentuais entre 1% e 10% ganham uma casa (2% vira 1,9%) | Pedido do Caio: fecha a pendência das "duas regras" registrada acima. Só exibição; nenhum JSON mudou |
+| **O GitHub Pages só publica se os testes passarem:** o workflow roda `node --test` nos `*.test.mjs` e o `unittest` do Python antes de montar o site | Pedido do Caio: um número errado na tela não chega ao site publicado |

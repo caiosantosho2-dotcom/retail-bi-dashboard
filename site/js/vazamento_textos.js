@@ -109,7 +109,7 @@ export function metodoBloco(parametros, linhasCesta, campanha) {
   const t = p.teste;
   const fieis = contarSegmento(linhasCesta, 'Fiéis');
   const poucos = contarSegmento(linhasCesta, 'Esporádicos') + contarSegmento(linhasCesta, 'Em pausa');
-  const sazonal = fmt.part(p.sazonalidade.limite);
+  const sazonal = fmt.taxa(p.sazonalidade.limite);
   return [
     `Sempre todos os clientes, nas ${semanas} semanas até a semana ${p.semana_fim} (a última da base): o bloco não muda com o período nem com o segmento. `
       + `Nos Fiéis, quase todos já compram de tudo, e ${paresTexto(fieis)} a ser ${vez} vez mais comum entre quem compra A; `

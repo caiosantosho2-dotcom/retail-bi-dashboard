@@ -479,10 +479,10 @@ function desenharMarcas() {
     el('th', { scope: 'row' }, m.departamento),
     el('td', { class: 'num' }, fmt.usdGrande(m.faturamento)),
     el('td', {}, el('span', { class: 'pd-mp' }, el('span', { class: 'pd-barra', 'aria-hidden': 'true' }, el('span', { style: `width:${(100 * m.marca_propria_pct / maxMp).toFixed(1)}%` })),
-      fmt.part(m.marca_propria_pct))),
+      fmt.taxa(m.marca_propria_pct))),
     el('td', { class: 'num' }, variacao(m.marca_propria_crescimento_pct), ' vs. ', variacao(m.nacional_crescimento_pct)),
     el('td', { class: 'num' }, fmt.contagem(m.fabricantes_80), el('span', { class: 'pd-de' }, ` de ${fmt.contagem(m.fabricantes_nacionais)}`)),
-    el('td', { class: 'num' }, fmt.part(m.maior_fabricante_pct))))));
+    el('td', { class: 'num' }, fmt.taxa(m.maior_fabricante_pct))))));
   ui.marcas.querySelector('.pd-marcas__tabela').replaceChildren(lista.length ? tabela
     : el('p', { class: 'aviso-amostra' }, '⚠ Nenhum departamento com venda neste período e segmento.'));
 }

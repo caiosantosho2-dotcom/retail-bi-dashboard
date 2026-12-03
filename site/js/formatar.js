@@ -1,6 +1,7 @@
 // Números em pt-BR (skill designing-dashboard-ui, "Formatação de números"). Ausente vira "—".
 // v4.3 (só exibição): dinheiro em blocos de decisão e listas com até 1 casa e "mil"/"mi" (usdGrande, gapCurto); centavos
-// só nas tabelas detalhadas (usd, gap). Participação e precisão sem decimal (part); variação com 1 casa (variacao).
+// só nas tabelas detalhadas (usd, gap). Variação com 1 casa (variacao).
+// Percentual (participação, precisão, adoção): uma regra só no site inteiro, a de `taxa`.
 const nf = (opcoes) => new Intl.NumberFormat('pt-BR', { useGrouping: 'always', ...opcoes });
 const casas = (n) => nf({ minimumFractionDigits: n, maximumFractionDigits: n });
 const compacto = nf({ notation: 'compact', compactDisplay: 'short', maximumFractionDigits: 1 });
@@ -20,11 +21,9 @@ export const fmt = {
   usd: (v) => (ausente(v) ? '—' : `US$ ${casas(2).format(v)}`),
   /** diferença em dinheiro, sempre com sinal: −US$ 9.201,43 · +US$ 718,22 */
   gap: (v) => (ausente(v) ? '—' : `${v < 0 ? '−' : '+'}US$ ${casas(2).format(Math.abs(v))}`),
-  /** participação ou precisão, fração -> 32% (abaixo de 1%, uma casa: 0,4%) */
-  part: (v) => (ausente(v) ? '—' : `${casas(Math.abs(v) < 0.01 && v !== 0 ? 1 : 0).format(cem(v))}%`),
   /**
-   * v5 (B5.7), só no bloco "Quem compra A e não leva B": abaixo de 10%, 1 casa (7,3% vs. 5,8%); a partir de 10%, sem casa
-   * (23%). O arredondamento decide: 9,96% vira "10%". O resto do site segue com `part` (duas regras, a unificar depois).
+   * Regra única de percentual do site (nasceu no v5, B5.7): abaixo de 10%, 1 casa (7,3% vs. 5,8%; 0,4%); a partir de 10%,
+   * sem casa (23%). O arredondamento decide: 9,96% vira "10%".
    */
   taxa: (v) => {
     if (ausente(v)) return '—';

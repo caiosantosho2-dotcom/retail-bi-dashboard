@@ -119,7 +119,7 @@ Use `Intl.NumberFormat('pt-BR')`. A moeda da base é o dólar, então mostre `US
 |---|---|
 | Dinheiro em blocos de decisão e listas (`fmt.usdGrande`, `fmt.gapCurto`) | US$ 482,3 mil, US$ 1,2 mi, −US$ 9,2 mil, US$ 691 |
 | Dinheiro em tabela detalhada e no `title` (`fmt.usd`, `fmt.gap`) | US$ 31,47, −US$ 9.201,43 |
-| Participação e precisão (`fmt.part`) | 32% (abaixo de 1%: 0,4%) |
+| Participação, precisão e adoção (`fmt.taxa`, regra única de percentual) | 32%, 23% (a partir de 10%, sem casa); 7,3%, 0,4% (abaixo de 10%, 1 casa) |
 | Percentual técnico (`fmt.pct`) | 35,2% |
 | Variação | ▲ 4,1% |
 | Pontos percentuais | +1,2 p.p. |

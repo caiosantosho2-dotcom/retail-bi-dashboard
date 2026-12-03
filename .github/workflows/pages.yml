@@ -26,6 +26,19 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      # Testes antes de publicar: se algum falhar, o job para aqui e nada vai para o Pages.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Testes de Node (tela = JSON, sem navegador)
+        run: node --test tests/*.test.mjs
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Testes de Python (importador, versionamento, servidor local)
+        run: python -m unittest discover -s tests -p "test_*.py"
       - uses: actions/configure-pages@v6
       # JS e CSS vão para uma pasta com o hash do conteúdo: quem tem cache antigo não mistura versões.
       - run: python3 scripts/versionar_site.py --origem site --saida _site

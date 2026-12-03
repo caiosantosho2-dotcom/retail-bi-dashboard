@@ -254,8 +254,8 @@ function desenharQuemCompra(dep) {
     grid: { left: 0, right: 0, top: 0, height: 16 },
     // v4.3 (item 14): a legenda não repete a % que já está na barra; só a das partes estreitas demais para o rótulo.
     legend: { top: 22, left: 0, itemGap: 10, data: SEGMENTOS, selectedMode: false,
-              formatter: (nome) => { const p = partes.find((x) => x.segmento === nome); return p.pct >= 0.08 ? nome : `${nome} ${fmt.part(p.pct)}`; } },
-    tooltip: { trigger: 'item', formatter: (p) => `${p.seriesName}: ${fmt.usd(partes[p.seriesIndex].faturamento)}<br>${fmt.part(partes[p.seriesIndex].pct)} do faturamento`
+              formatter: (nome) => { const p = partes.find((x) => x.segmento === nome); return p.pct >= 0.08 ? nome : `${nome} ${fmt.taxa(p.pct)}`; } },
+    tooltip: { trigger: 'item', formatter: (p) => `${p.seriesName}: ${fmt.usd(partes[p.seriesIndex].faturamento)}<br>${fmt.taxa(partes[p.seriesIndex].pct)} do faturamento`
       + (selecionados.has(p.seriesName) ? '<br>Clique de novo para desfazer' : '<br>Clique para filtrar o segmento; Ctrl + clique soma') },
     xAxis: { type: 'value', max: 1, show: false },
     yAxis: { type: 'category', data: [nomeDep(dep)], show: false },
@@ -267,7 +267,7 @@ function desenharQuemCompra(dep) {
                    borderColor: COR.superficie, borderWidth: 1,
                    borderRadius: i === 0 ? [4, 0, 0, 4] : i === partes.length - 1 ? [0, 4, 4, 0] : 0 },
       label: { show: p.pct >= 0.08, position: 'inside', color: textoSobre(SEG_CORES[p.segmento], fora(p.segmento) ? OPACIDADE_FORA : 1),
-               fontSize: FONTE.rotulo, fontWeight: FONTE.pesoForte, formatter: () => fmt.part(p.pct) },
+               fontSize: FONTE.rotulo, fontWeight: FONTE.pesoForte, formatter: () => fmt.taxa(p.pct) },
     })),
   }, { notMerge: true });
 }
@@ -403,7 +403,7 @@ function desenharSubcategorias(dep) {
     grid: { left: 4, right: 40, top: 4, bottom: 4, containLabel: true },
     tooltip: { trigger: 'item', formatter: (p) => {
       const s = linhasDep[p.dataIndex];
-      return `${nome(s)}<br>${fmt.usd(s.faturamento)}<br>${fmt.part(s.participacao_pct)} do ${dep === TODOS ? 'total' : 'departamento'}`;
+      return `${nome(s)}<br>${fmt.usd(s.faturamento)}<br>${fmt.taxa(s.participacao_pct)} do ${dep === TODOS ? 'total' : 'departamento'}`;
     } },
     xAxis: { type: 'value', show: false },
     // v4.3 (item 22) e v5 (B3): nome inteiro, quebrado só entre palavras e depois de "/" (sem "…" e sem cortar à esquerda);
@@ -412,7 +412,7 @@ function desenharSubcategorias(dep) {
              axisLabel: { color: COR.textoPrimario, fontSize: FONTE.rotulo, lineHeight: 15 }, axisLine: { show: false } },
     series: [{ type: 'bar', name: 'Faturamento', barMaxWidth: 12, barCategoryGap: '30%',
                data: linhasDep.map((s) => s.faturamento), itemStyle: { color: COR.serie, borderRadius: [0, 4, 4, 0] },
-               label: { show: true, position: 'right', color: COR.textoPrimario, fontSize: FONTE.rotulo, formatter: (p) => fmt.part(linhasDep[p.dataIndex].participacao_pct) } }],
+               label: { show: true, position: 'right', color: COR.textoPrimario, fontSize: FONTE.rotulo, formatter: (p) => fmt.taxa(linhasDep[p.dataIndex].participacao_pct) } }],
   }, { notMerge: true });
   // v5 (B3): altura proporcional ao número de barras (sem espaço grande entre elas, com 10 ou com 3).
   const altura = `${linhasDep.length * ALTURA_BARRA_SUB + 8}px`;
@@ -443,7 +443,7 @@ function desenharRisco(dep, sub) {
   corpo.replaceChildren(...[
     el('p', { class: 'ct-risco__valor', title: fmt.usd(r?.dinheiro_em_risco) }, fmt.usdGrande(r?.dinheiro_em_risco)),
     r?.dinheiro_em_risco_pct == null ? null
-      : el('p', { class: 'ct-risco__pct' }, `${fmt.part(r.dinheiro_em_risco_pct)} do ${dep === TODOS ? 'faturamento total' : 'faturamento do departamento'}`),
+      : el('p', { class: 'ct-risco__pct' }, `${fmt.taxa(r.dinheiro_em_risco_pct)} do ${dep === TODOS ? 'faturamento total' : 'faturamento do departamento'}`),
     soPausa ? el('p', { class: 'painel__subtitulo' }, 'Em pausa fica fora do modelo de risco (sem compra nas últimas 8 semanas).') : null,
   ].filter(Boolean));
 }

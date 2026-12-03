@@ -220,7 +220,7 @@ async (page) => {
         const l = (await linhas('departamentos_risco.json')).find((x) => x.subconjunto === 'todos' && x.departamento === 'todos');
         const v = document.querySelector('.ct-risco__valor');
         return v.title === fmt.usd(l.dinheiro_em_risco) && v.textContent === fmt.usdGrande(l.dinheiro_em_risco)
-          && document.querySelector('.ct-risco__pct').textContent.startsWith(fmt.part(l.dinheiro_em_risco_pct));
+          && document.querySelector('.ct-risco__pct').textContent.startsWith(fmt.taxa(l.dinheiro_em_risco_pct));
       });
       // 2 e 23: rótulo final cabe; mesma altura da linha do tempo da Visão Geral (300 px).
       r.item2 = {};

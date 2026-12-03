@@ -251,7 +251,7 @@ function desenharQuadrante(periodo, filtros) {
   const { corte_participacao: corteP, corte_crescimento: corteC } = recorte[0];
   definirEtiquetas(q.etiquetas, [['lojas comparáveis'], temEmPausa(subconjunto) ? [ETIQUETA_COM_EM_PAUSA, 'aviso'] : null]);
   definirInfo(q.info, [
-    `Cortes: participação ${fmt.part(corteP)} (mediana) e crescimento ${fmt.variacao(corteC)} (total do período e segmento). Crescimento comparável: só as lojas abertas nos dois anos. O eixo da participação é logarítmico.`,
+    `Cortes: participação ${fmt.taxa(corteP)} (mediana) e crescimento ${fmt.variacao(corteC)} (total do período e segmento). Crescimento comparável: só as lojas abertas nos dois anos. O eixo da participação é logarítmico.`,
     temEmPausa(subconjunto) ? AVISO_COM_EM_PAUSA : null,
     ...regras]);
   const titulo = `Onde agir no mix de departamentos, ${NOMES_PERIODO[periodo]}`;
@@ -381,7 +381,7 @@ function desenharSegmentos(periodo, filtros) {
       const g = grupos[p.seriesIndex];
       const acao = g.grupo === SEM_SEGMENTO ? '<br>Clientes sem compra nas 26 semanas: não têm segmento'
         : selecionados.has(g.grupo) ? '<br>Clique de novo para desfazer' : '<br>Clique para filtrar; Ctrl + clique soma';
-      return `${g.grupo}: ${fmt.usd(g.faturamento)}<br>${fmt.part(g.pct)} do faturamento${acao}`;
+      return `${g.grupo}: ${fmt.usd(g.faturamento)}<br>${fmt.taxa(g.pct)} do faturamento${acao}`;
     } },
     xAxis: { type: 'value', max: 1, show: false },
     yAxis: { type: 'category', data: ['Faturamento'], show: false },
@@ -395,7 +395,7 @@ function desenharSegmentos(periodo, filtros) {
                    borderRadius: i === 0 ? [4, 0, 0, 4] : i === grupos.length - 1 ? [0, 4, 4, 0] : 0 },
       // v4.3 (item 4): a cor do rótulo é escolhida sobre a cor que a parte tem na tela (apagada ou não), sempre a 4,5:1.
       label: { show: comRotulo(g), position: 'inside', color: textoSobre(cor(g.grupo), fora(g.grupo) ? OPACIDADE_FORA : 1),
-               fontSize: FONTE.rotulo, fontWeight: FONTE.pesoForte, formatter: () => fmt.part(g.pct) },
+               fontSize: FONTE.rotulo, fontWeight: FONTE.pesoForte, formatter: () => fmt.taxa(g.pct) },
     })),
   }, { notMerge: true });
   // Rótulo direto de cada segmento (nome e valor), na ordem da barra: a cor nunca fica sozinha. v4.3 (item 14): a % não
@@ -403,7 +403,7 @@ function desenharSegmentos(periodo, filtros) {
   blocos.segmentos.painel.querySelector('.vg-segmentos__lista').replaceChildren(...grupos.map((g) => el('li', {
     class: 'vg-segmentos__item', 'data-fora': String(fora(g.grupo)) },
   etiquetaSegmento(g.grupo, cor(g.grupo)),
-  el('span', { class: 'vg-segmentos__pct' }, comRotulo(g) ? '' : fmt.part(g.pct)),
+  el('span', { class: 'vg-segmentos__pct' }, comRotulo(g) ? '' : fmt.taxa(g.pct)),
   el('span', { class: 'vg-segmentos__valor', title: fmt.usd(g.faturamento) }, fmt.usdGrande(g.faturamento)))));
   preencherTabela(blocos.segmentos.tabela, [
     { titulo: 'Segmento', valor: (g) => g.grupo },
@@ -455,7 +455,7 @@ function desenharDeptos(periodo, filtros) {
       const acao = d.departamento === 'Outros' ? '' : selecionados.has(d.departamento)
         ? '<br>Clique de novo para desfazer' : '<br>Clique para filtrar; Ctrl + clique soma';
       const anterior = comAnterior ? `<br>Um ano antes: ${fmt.usd(d.anterior)}<br>Variação: ${fmt.variacao(d.variacao)}` : '';
-      return `${d.departamento}<br>${fmt.usd(d.valor)}, ${fmt.part(d.pct)} do período${anterior}${avisoDep(d)}${acao}`;
+      return `${d.departamento}<br>${fmt.usd(d.valor)}, ${fmt.taxa(d.pct)} do período${anterior}${avisoDep(d)}${acao}`;
     } },
     xAxis: { type: 'value', axisLabel: { show: false }, splitLine: { show: false } },
     yAxis: { type: 'category', inverse: true, data: nomes, axisLabel: { color: COR.textoPrimario, fontSize: FONTE.rotulo }, axisLine: { show: false } },
@@ -475,7 +475,7 @@ function desenharDeptos(periodo, filtros) {
         // v4.3 (item 4): rótulo em texto principal (fora da seleção, --text-secondary), nunca com a opacidade da barra.
         data: linhasDeps.map((d) => ({ value: [Math.max(d.valor, d.anterior ?? 0), d.departamento], label: { color: fora(d) ? COR.textoSecundario : COR.textoPrimario } })),
         label: { show: true, position: 'right', distance: 6, color: COR.textoPrimario, fontSize: FONTE.rotulo, opacity: 1,
-                 formatter: (p) => { const d = linhasDeps[p.dataIndex]; return `${fmt.usdGrande(d.valor)} (${comAnterior ? variacaoDep(d) : fmt.part(d.pct)})`; } } },
+                 formatter: (p) => { const d = linhasDeps[p.dataIndex]; return `${fmt.usdGrande(d.valor)} (${comAnterior ? variacaoDep(d) : fmt.taxa(d.pct)})`; } } },
     ],
   }, { notMerge: true });
   preencherTabela(blocos.deptos.tabela, [

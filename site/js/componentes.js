@@ -212,7 +212,7 @@ export function tabelaPares(pares, { legenda, departamento = false, indice = fal
     { titulo: 'Se compra', valor: (p) => nomeQuebravel(p.de), classe: 'pares__nome' },
     { titulo: 'Também leva', valor: (p) => nomeQuebravel(p.leva), classe: 'pares__nome' },
     ...(departamento ? [{ titulo: 'Departamento', valor: (p) => p.departamento, classe: 'pares__dep' }] : []),
-    { titulo: '% das vezes', valor: (p) => fmt.part(p.confianca), numero: true },
+    { titulo: '% das vezes', valor: (p) => fmt.taxa(p.confianca), numero: true },
     { titulo: 'Vezes mais que o normal', valor: (p) => vezes(p.lift), numero: true },
     ...(indice ? [{ titulo: 'Vs. todos os clientes', valor: (p) => vezes(p.indice), numero: true }] : []),
     { titulo: 'Cestas', valor: (p) => fmt.contagem(p.cestas), numero: true },

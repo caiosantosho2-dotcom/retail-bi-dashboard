@@ -42,7 +42,7 @@ test('quem ganha: 6 de 6 em pausas e 5 de 6 em valor, com a regra simples em N =
 test('as frases da spec, com os números do gabarito', () => {
   const [m, r] = ['modelo', 'regra_simples'].map((x) => linhaCrm(crm, 100, 'pausas', x));
   assert.deepEqual([m.precisao_historica, r.precisao_historica], [0.32, 0.28]);
-  assert.equal(frase(100, 'pausas').texto, `Dos 100 primeiros, ${fmt.part(m.precisao_historica)} pausaram de fato, contra ${fmt.part(r.precisao_historica)} pela regra simples.`);
+  assert.equal(frase(100, 'pausas').texto, `Dos 100 primeiros, ${fmt.taxa(m.precisao_historica)} pausaram de fato, contra ${fmt.taxa(r.precisao_historica)} pela regra simples.`);
   assert.equal(frase(100, 'pausas').texto, 'Dos 100 primeiros, 32% pausaram de fato, contra 28% pela regra simples.');
   assert.equal(frase(100, 'pausas').conclusao, '');
   const [mv, rv] = ['modelo', 'regra_simples'].map((x) => linhaCrm(crm, 100, 'valor', x));
@@ -86,9 +86,9 @@ test('"Em pausa": sozinho, sem gráfico; junto de outros, aviso; sem chip ligado
 
 test('gap com sinal', () => assert.equal(fmt.gap(718.22), '+US$ 718,22'));
 
-test('formato curto (v4.3, item 17): dinheiro com até 1 casa e "mil"/"mi", participação sem decimal', () => {
+test('formato curto (v4.3, item 17): dinheiro com até 1 casa e "mil"/"mi", percentual pela regra única (1 casa abaixo de 10%)', () => {
   assert.deepEqual([fmt.usdGrande(41140.15), fmt.usdGrande(1.23e6), fmt.usdGrande(11.71), fmt.gapCurto(718.22)], ['US$ 41,1 mil', 'US$ 1,2 mi', 'US$ 12', '+US$ 718'].map(nb));
-  assert.deepEqual([fmt.part(0.32), fmt.part(0.0191), fmt.part(0.004), fmt.variacao(-0.0507)], ['32%', '2%', '0,4%', '▼ 5,1%']);
+  assert.deepEqual([fmt.taxa(0.32), fmt.taxa(0.0191), fmt.taxa(0.004), fmt.variacao(-0.0507)], ['32%', '1,9%', '0,4%', '▼ 5,1%']);
 });
 
 test('a frase não diz "O modelo ganha."; com a regra simples na frente, diz', () => {

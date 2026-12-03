@@ -36,7 +36,7 @@ async (page) => {
       frase: document.querySelector('.vg-crm__frase').textContent,
     }));
     const [esperadoFrase, esperadoRegra] = objetivo === 'pausas'
-      ? await formatar('part', [l.precisao_historica, r.precisao_historica])
+      ? await formatar('taxa', [l.precisao_historica, r.precisao_historica])
       : await formatar('usdGrande', [l.valor_capturado_historico, r.valor_capturado_historico]);
     return { ok: tela.numeros[1] === brl(l.pausas_esperadas, 2) && tela.numeros[2] === (await formatar('usd', [l.faturamento_26s_em_jogo]))[0]
       && tela.calibracao.includes(`${brl(l.pausas_esperadas_historicas, 1)} pausas esperadas viraram ${brl(l.pausas_reais_historicas, 1)} reais`)
