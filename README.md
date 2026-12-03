@@ -46,13 +46,9 @@ então o crescimento cai por construção. Com "Em pausa" junto de outros segmen
 Categorias (desde a v4.3, com a linha do tempo da mesma altura da Visão Geral), Cestas & Marcas e a Metodologia (desde a v5, com o
 bloco de vazamento de cesta) rolam a página; nenhuma aba rola para o lado.
 
-| Categorias | Cestas & Marcas |
-|---|---|
-| ![Categorias](docs/capturas/categorias.png) | ![Cestas & Marcas](docs/capturas/cestas_marcas.png) |
-
-| Metodologia e validação | Celular |
-|---|---|
-| ![Metodologia](docs/capturas/metodologia.png) | ![Celular](docs/capturas/celular.png) |
+| Categorias | Cestas & Marcas | Metodologia e validação |
+|---|---|---|
+| ![Categorias](docs/capturas/categorias.png) | ![Cestas & Marcas](docs/capturas/cestas_marcas.png) | ![Metodologia](docs/capturas/metodologia.png) |
 
 ## Arquitetura
 
